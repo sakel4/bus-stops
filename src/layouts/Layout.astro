@@ -66,11 +66,11 @@ const pageUrl = alternateUrl(lang);
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="theme-color" content="#1d4ed8" />
+    <meta name="theme-color" content="#142B3B" />
     <!-- Installable app (PWA): one manifest per language, so each opens in its own language. -->
     <link rel="manifest" href={lang === defaultLang ? '/manifest.webmanifest' : `/${lang}/manifest.webmanifest`} />
     <meta name="apple-mobile-web-app-title" content={t('site.name')} />
-    <!-- iOS home-screen app: the blue header continues under the status bar. -->
+    <!-- iOS home-screen app: the brand header continues under the status bar. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     {map && <link rel="preconnect" href="https://tile.openstreetmap.org" />}
 
@@ -109,10 +109,10 @@ const pageUrl = alternateUrl(lang);
     <title>{pageTitle}</title>
   </head>
   <body
-    class="flex h-full flex-col bg-slate-50 pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-slate-900 antialiased"
+    class="flex h-full flex-col bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-text-primary antialiased"
   >
     <Analytics />
-    <header class="bg-blue-700 pt-[env(safe-area-inset-top)] text-white shadow">
+    <header class="bg-brand pt-[env(safe-area-inset-top)] text-white shadow">
       <div class="flex items-center gap-6 px-4 py-3">
         <a href={localizePath(lang)} class="flex items-center gap-2 text-lg font-semibold">
           <img src="/logo-56.webp" alt="" width="28" height="28" class="size-7" />
@@ -151,16 +151,16 @@ const pageUrl = alternateUrl(lang);
     <BottomNav lang={lang} path={path} />
     <!-- Larger screens only; on phones these links are in the tab bar's "More" sheet. -->
     <footer
-      class="hidden border-t border-slate-200 bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-slate-500 md:block"
+      class="hidden border-t border-border bg-surface px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] text-xs text-text-secondary md:block"
     >
       <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <p>{t('footer.disclaimer')}</p>
         <nav class="flex gap-4">
           <SupportDialog lang={lang} />
-          <a href={localizePath(lang, 'faq')} class="hover:text-slate-900 hover:underline">
+          <a href={localizePath(lang, 'faq')} class="hover:text-text-primary hover:underline">
             {t('footer.faq')}
           </a>
-          <a href={localizePath(lang, 'privacy')} class="hover:text-slate-900 hover:underline">
+          <a href={localizePath(lang, 'privacy')} class="hover:text-text-primary hover:underline">
             {t('footer.privacy')}
           </a>
         </nav>

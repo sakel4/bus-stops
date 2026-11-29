@@ -1,5 +1,28 @@
 @import "tailwindcss";
 
+@theme {
+  --color-brand: #142B3B;
+  --color-brand-light: #24485A;
+
+  --color-primary: #087E83;
+  --color-primary-hover: #06696D;
+
+  --color-background: #F4F7F6;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #E5EEEC;
+
+  --color-border: #D5DFE1;
+
+  --color-accent: #E58A55;
+
+  --color-success: #23865B;
+  --color-warning: #D49A36;
+  --color-danger: #C65353;
+
+  --color-text-primary: #183344;
+  --color-text-secondary: #71838C;
+}
+
 /* Centered column holding the content of the stop, line and schedules pages. */
 @utility page-content {
   @apply mx-auto flex max-w-3xl flex-col gap-4 px-4 py-6;
@@ -7,34 +30,34 @@
 
 /* Text input or select (stop search, route picker). Same focus ring as btn-secondary. */
 @utility form-field {
-  @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm placeholder:text-slate-400 focus-visible:border-blue-500 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none;
+  @apply w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm shadow-sm placeholder:text-text-secondary focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none;
 }
 
 /* White panel used for the sections of the stop and line pages. */
 @utility card {
-  @apply rounded-lg border border-slate-200 bg-white shadow-sm;
+  @apply rounded-lg border border-border bg-surface shadow-sm;
 }
 
 /* White bordered button (back links, "Try again", "Near me", …). */
 @utility btn-secondary {
-  @apply rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 shadow-sm transition-colors hover:border-slate-400 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none;
+  @apply rounded-lg border border-border bg-surface px-3 py-1.5 text-sm font-medium text-text-primary shadow-sm transition-colors hover:border-text-secondary hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none;
 }
 
-/* Link in the blue header's navigation (larger screens); the current page is a white pill. */
+/* Link in the brand header's navigation (larger screens); the current page is a white pill. */
 @utility nav-link {
-  @apply flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-blue-50 transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none aria-[current=page]:bg-white aria-[current=page]:text-blue-800;
+  @apply flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none aria-[current=page]:bg-surface aria-[current=page]:text-primary-hover;
 }
 
 /* One option of a segmented control (e.g. All / Favourites); the selected one has aria-pressed. */
 @utility segment {
-  @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium text-slate-600 transition-colors hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none aria-pressed:bg-white aria-pressed:text-slate-900 aria-pressed:shadow-sm;
+  @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1 font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none aria-pressed:bg-surface aria-pressed:text-text-primary aria-pressed:shadow-sm;
 }
 
 /* Button holding a star outline; src/lib/favorites.ts sets aria-pressed when it's a favourite. */
 @utility fav-toggle {
   & svg {
     fill: transparent;
-    stroke: var(--color-slate-400);
+    stroke: var(--color-text-secondary);
     stroke-linejoin: round;
     transition:
       fill 150ms,
@@ -42,19 +65,19 @@
   }
 
   &:hover svg {
-    stroke: var(--color-amber-500);
+    stroke: var(--color-accent);
   }
 
   &[aria-pressed='true'] svg {
-    fill: var(--color-amber-400);
-    stroke: var(--color-amber-500);
+    fill: var(--color-accent);
+    stroke: var(--color-accent);
   }
 }
 
 /* The star at the end of each row of the home list: a 44px tap target. A utility rather than
    inline classes because it is repeated for every stop. */
 @utility row-star {
-  @apply fav-toggle mr-1 grid size-11 shrink-0 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none;
+  @apply fav-toggle mr-1 grid size-11 shrink-0 place-items-center rounded-full focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none;
 }
 
 /* Line code chip; set its background with getLineColor(). Only links get hover and focus styles. */
@@ -62,7 +85,7 @@
   @apply rounded-md font-mono text-sm font-semibold text-white shadow-sm;
 
   &[href] {
-    @apply transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-1 focus-visible:outline-none;
+    @apply transition hover:brightness-125 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1 focus-visible:outline-none;
   }
 }
 
@@ -72,8 +95,8 @@
   background:
     linear-gradient(#fff 30%, rgb(255 255 255 / 0)) center top,
     linear-gradient(rgb(255 255 255 / 0), #fff 70%) center bottom,
-    radial-gradient(farthest-side at 50% 0, rgb(15 23 42 / 0.18), transparent) center top,
-    radial-gradient(farthest-side at 50% 100%, rgb(15 23 42 / 0.18), transparent) center bottom;
+    radial-gradient(farthest-side at 50% 0, rgb(20 43 59 / 0.18), transparent) center top,
+    radial-gradient(farthest-side at 50% 100%, rgb(20 43 59 / 0.18), transparent) center bottom;
   background-color: #fff;
   background-repeat: no-repeat;
   background-size:
@@ -136,7 +159,7 @@
 }
 
 .bus-marker-icon {
-  @apply grid size-[18px] place-items-center rounded-full bg-white;
+  @apply grid size-[18px] place-items-center rounded-full bg-surface;
   color: var(--line-color);
 
   & svg {
@@ -151,7 +174,7 @@
 
 /* "Use two fingers to move the map", shown on a one-finger drag over an embedded map. */
 .map-hint {
-  @apply pointer-events-none absolute inset-0 z-[1000] flex items-center justify-center bg-slate-900/45 p-6 text-center text-sm font-semibold text-white opacity-0 transition-opacity duration-300;
+  @apply pointer-events-none absolute inset-0 z-[1000] flex items-center justify-center bg-brand/45 p-6 text-center text-sm font-semibold text-white opacity-0 transition-opacity duration-300;
 
   &.is-visible {
     @apply opacity-100;
@@ -160,7 +183,7 @@
 
 /* "Near me" button drawn on the home map (phones only; the stop list has its own). */
 .map-locate {
-  @apply flex size-[34px] items-center justify-center bg-white text-blue-600 hover:bg-slate-100;
+  @apply flex size-[34px] items-center justify-center bg-surface text-primary hover:bg-surface-muted;
 
   & svg {
     @apply size-5;

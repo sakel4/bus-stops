@@ -73,8 +73,8 @@ function useTwoFingerDrag(map: L.Map, container: HTMLElement, hintText: string) 
   );
 }
 
-/** The blue stop dot used by the stop and home maps. */
-export const STOP_STYLE = { color: '#1d4ed8', fillColor: '#3b82f6', fillOpacity: 0.85 };
+/** The teal stop dot used by the stop and home maps. */
+export const STOP_STYLE = { color: '#06696D', fillColor: '#087E83', fillOpacity: 0.85 };
 
 /** Below this radius the dot is too small to show the arrow (city-wide zoom levels). */
 const MIN_ARROW_RADIUS = 6;
@@ -130,7 +130,7 @@ export function stopPopupHtml(stop: {
     `<strong>${escape(stop.name)}</strong><br>` +
     stop.details.map((line) => `${escape(line)}<br>`).join('') +
     // `!` so Tailwind wins over Leaflet's `.leaflet-container a` color.
-    `<a href="${escape(stop.url)}" class="mt-2 inline-flex items-center gap-1 rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white! no-underline! transition-colors hover:bg-blue-700">` +
+    `<a href="${escape(stop.url)}" class="mt-2 inline-flex items-center gap-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white! no-underline! transition-colors hover:bg-primary-hover">` +
     `${escape(stop.linkLabel)} <span aria-hidden="true">›</span></a>`
   );
 }

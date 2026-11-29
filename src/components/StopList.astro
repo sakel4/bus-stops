@@ -34,12 +34,12 @@ const locateLabels = {
   data-lang={lang}
   data-locate-labels={JSON.stringify(locateLabels)}
 >
-  <div class="border-b border-slate-200 bg-white p-3">
+  <div class="border-b border-border bg-surface p-3">
     <label for="stop-search" class="sr-only">{t('search.label')}</label>
     <div class="flex gap-2">
       <div class="relative min-w-0 flex-1">
         <svg
-          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-slate-400"
+          class="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-secondary"
           viewBox="0 0 20 20"
           fill="currentColor"
           aria-hidden="true"
@@ -66,7 +66,7 @@ const locateLabels = {
         data-locate
         hidden
       >
-        <svg class="size-4 text-blue-600" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <svg class="size-4 text-primary" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path
             fill-rule="evenodd"
             d={LOCATE_ICON_PATH}
@@ -77,11 +77,11 @@ const locateLabels = {
     </div>
 
     <!-- Message and buttons share a row when they fit, to keep room for the list on phones. -->
-    <div class="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-sm" data-locate-status hidden>
+    <div class="mt-2 rounded-lg bg-background px-3 py-2 text-sm" data-locate-status hidden>
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-        <p class="flex min-w-0 items-start gap-2 text-slate-700" role="status">
+        <p class="flex min-w-0 items-start gap-2 text-text-primary" role="status">
           <span
-            class="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-blue-600"
+            class="mt-0.5 size-4 shrink-0 animate-spin rounded-full border-2 border-border border-t-primary"
             aria-hidden="true"
             data-locate-spinner
             hidden></span>
@@ -102,26 +102,26 @@ const locateLabels = {
           </button>
         </div>
       </div>
-      <p class="mt-1 text-xs text-slate-500" data-locate-note hidden></p>
+      <p class="mt-1 text-xs text-text-secondary" data-locate-note hidden></p>
     </div>
 
     <div class="mt-2 flex items-center justify-between gap-2">
-      <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-sm" role="group" aria-label={t('favorites.view')}>
+      <div class="inline-flex rounded-lg bg-surface-muted p-0.5 text-sm" role="group" aria-label={t('favorites.view')}>
         <button type="button" class="segment" data-view="all" aria-pressed="true">
           {t('favorites.all')}
         </button>
         <button type="button" class="segment" data-view="favorites" aria-pressed="false">
-          <svg class="size-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <svg class="size-4 text-accent" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <use href="#icon-star"></use>
           </svg>
           {t('favorites.title')}
           <span
-            class="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-900 tabular-nums"
+            class="rounded-full bg-warning/20 px-1.5 text-xs font-semibold text-text-primary tabular-nums"
             data-favorites-count
             hidden></span>
         </button>
       </div>
-      <p class="text-xs text-slate-500" aria-live="polite" data-count>
+      <p class="text-xs text-text-secondary" aria-live="polite" data-count>
         {t('list.count', { count: stops.length })}
       </p>
     </div>
@@ -134,13 +134,13 @@ const locateLabels = {
   </svg>
   <span id="favorite-label" hidden>{t('favorites.toggle')}</span>
 
-  <ul class="scroll-shadows min-h-0 flex-1 divide-y divide-slate-100 overflow-y-auto" data-items>
+  <ul class="scroll-shadows min-h-0 flex-1 divide-y divide-surface-muted overflow-y-auto" data-items>
     {
       stops.map((stop) => {
         const name = getStopName(stop, lang);
         return (
           <li
-            class="flex items-center transition-colors hover:bg-blue-50 has-[a:focus-visible]:bg-blue-50"
+            class="flex items-center transition-colors hover:bg-primary/10 has-[a:focus-visible]:bg-primary/10"
             data-search={buildSearchText(...Object.values(stop.names), stop.code)}
             data-code={stop.code}
             data-lat={stop.latitude}
@@ -154,18 +154,18 @@ const locateLabels = {
                 <span class="block truncate font-medium" id={`stop-name-${stop.code}`}>
                   {name}
                 </span>
-                <span class="block truncate text-xs text-slate-500">
+                <span class="block truncate text-xs text-text-secondary">
                   {t('stop.lines')}: {stop.lineCodes.join(', ')}
                 </span>
               </span>
               <span class="flex shrink-0 flex-col items-end gap-1">
                 <span
-                  class="rounded bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700"
+                  class="rounded bg-surface-muted px-2 py-0.5 font-mono text-xs text-text-primary"
                   title={t('stop.code')}
                 >
                   {stop.code}
                 </span>
-                <span class="text-xs font-semibold text-blue-700" data-distance hidden />
+                <span class="text-xs font-semibold text-primary" data-distance hidden />
               </span>
             </a>
             <button
@@ -184,10 +184,10 @@ const locateLabels = {
       })
     }
   </ul>
-  <p class="flex-1 bg-white p-6 text-center text-sm text-slate-500" data-empty hidden>
+  <p class="flex-1 bg-surface p-6 text-center text-sm text-text-secondary" data-empty hidden>
     {t('list.empty')}
   </p>
-  <p class="flex-1 bg-white p-6 text-center text-sm text-slate-500" data-empty-favorites hidden>
+  <p class="flex-1 bg-surface p-6 text-center text-sm text-text-secondary" data-empty-favorites hidden>
     {t('favorites.empty')}
   </p>
 </section>

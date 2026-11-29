@@ -14,8 +14,8 @@ const t = useTranslations(lang);
 
 <!-- Segmented control: the current language is a white pill. Never shrinks, so it stays on one line. -->
 <nav aria-label={t('lang.switch')} class="shrink-0">
-  <ul class="flex items-center gap-0.5 rounded-full bg-blue-900/40 p-1 ring-1 ring-white/15 ring-inset">
-    <li class="hidden pr-1 pl-1.5 text-blue-200 sm:block" aria-hidden="true">
+  <ul class="flex items-center gap-0.5 rounded-full bg-brand-light p-1 ring-1 ring-white/15 ring-inset">
+    <li class="hidden pr-1 pl-1.5 text-white/70 sm:block" aria-hidden="true">
       <svg class="size-4" viewBox="0 0 20 20" fill="currentColor">
         <path
           fill-rule="evenodd"
@@ -35,8 +35,8 @@ const t = useTranslations(lang);
             class:list={[
               'block rounded-full px-3 py-1 text-xs font-semibold tracking-wide whitespace-nowrap transition-colors focus-visible:ring-2 focus-visible:ring-white focus-visible:outline-none',
               code === lang
-                ? 'bg-white text-blue-700 shadow-sm'
-                : 'text-blue-100 hover:bg-white/15 hover:text-white',
+                ? 'bg-surface text-primary shadow-sm'
+                : 'text-white/80 hover:bg-white/15 hover:text-white',
             ]}
           >
             {code.toUpperCase()}

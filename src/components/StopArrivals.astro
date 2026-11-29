@@ -39,24 +39,24 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
 >
   <div class="mb-2 flex items-baseline justify-between gap-3">
     <h2 class="font-semibold">{t('stop.arrivals')}</h2>
-    <p class="text-xs text-slate-500" data-updated></p>
+    <p class="text-xs text-text-secondary" data-updated></p>
   </div>
 
-  <ul class="divide-y divide-slate-100" data-skeleton aria-hidden="true">
+  <ul class="divide-y divide-surface-muted" data-skeleton aria-hidden="true">
     {
       [0, 1, 2].map(() => (
         <li class="flex animate-pulse items-center gap-3 py-2.5">
-          <span class="h-7 w-12 rounded-md bg-slate-200" />
-          <span class="h-4 flex-1 rounded bg-slate-200" />
-          <span class="h-4 w-12 rounded bg-slate-200" />
+          <span class="h-7 w-12 rounded-md bg-surface-muted" />
+          <span class="h-4 flex-1 rounded bg-surface-muted" />
+          <span class="h-4 w-12 rounded bg-surface-muted" />
         </li>
       ))
     }
   </ul>
 
-  <ul class="divide-y divide-slate-100" data-list hidden></ul>
+  <ul class="divide-y divide-surface-muted" data-list hidden></ul>
 
-  <p class="text-sm text-slate-500" role="status" data-empty hidden>{t('arrivals.empty')}</p>
+  <p class="text-sm text-text-secondary" role="status" data-empty hidden>{t('arrivals.empty')}</p>
 
   <RetryMessage message={t('arrivals.error')} />
 
@@ -66,7 +66,7 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
       <span class="min-w-0 flex-1 truncate text-sm" data-destination></span>
       <span class="flex shrink-0 flex-col items-end tabular-nums">
         <span class="text-sm font-semibold" data-minutes></span>
-        <span class="text-xs text-slate-500" data-clock></span>
+        <span class="text-xs text-text-secondary" data-clock></span>
       </span>
     </li>
   </template>

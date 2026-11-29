@@ -67,8 +67,8 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
         </span>
         <div class="min-w-0">
           <h1 class="text-2xl font-semibold">{t('line.title', { line })}</h1>
-          <p class="text-sm break-words text-slate-500" data-line-name>
-            <span class="inline-block h-4 w-40 animate-pulse rounded bg-slate-200 align-middle"></span>
+          <p class="text-sm break-words text-text-secondary" data-line-name>
+            <span class="inline-block h-4 w-40 animate-pulse rounded bg-surface-muted align-middle"></span>
           </p>
         </div>
       </header>
@@ -80,28 +80,28 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
           <label for="line-route" class="mb-2 block font-semibold">{t('line.route')}</label>
           <select
             id="line-route"
-            class="form-field disabled:animate-pulse disabled:bg-slate-100"
+            class="form-field disabled:animate-pulse disabled:bg-surface-muted"
             disabled
             data-route></select>
         </section>
 
         <section class="card overflow-hidden">
-          <div class="h-80 bg-slate-100" data-line-map role="region" aria-label={t('line.map')}></div>
-          <p class="border-t border-slate-200 px-4 py-2 text-xs text-slate-500">{t('map.liveNote')}</p>
+          <div class="h-80 bg-surface-muted" data-line-map role="region" aria-label={t('line.map')}></div>
+          <p class="border-t border-border px-4 py-2 text-xs text-text-secondary">{t('map.liveNote')}</p>
         </section>
 
         <section class="card p-4">
           <div class="mb-2 flex items-baseline justify-between gap-3">
             <h2 class="font-semibold">{t('line.stops')}</h2>
-            <p class="text-xs text-slate-500" data-stop-count></p>
+            <p class="text-xs text-text-secondary" data-stop-count></p>
           </div>
 
           <ul class="space-y-3 py-1" data-skeleton aria-hidden="true">
             {
               [0, 1, 2, 3, 4].map(() => (
                 <li class="flex animate-pulse items-center gap-3">
-                  <span class="size-3 rounded-full bg-slate-200" />
-                  <span class="h-4 flex-1 rounded bg-slate-200" />
+                  <span class="size-3 rounded-full bg-surface-muted" />
+                  <span class="h-4 flex-1 rounded bg-surface-muted" />
                 </li>
               ))
             }
@@ -117,20 +117,20 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
             <span
               class="absolute inset-y-0 left-1/2 w-1 -translate-x-1/2 group-first:top-1/2 group-last:bottom-1/2"
               data-rail></span>
-            <span class="relative size-3 rounded-full border-[3px] bg-white" data-dot></span>
+            <span class="relative size-3 rounded-full border-[3px] bg-surface" data-dot></span>
           </span>
           <a
-            class="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md px-2 py-2 text-sm transition-colors hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
+            class="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-md px-2 py-2 text-sm transition-colors hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
             data-link
           >
             <span class="min-w-0">
               <span class="break-words" data-name></span>
               <span
-                class="ml-1 rounded bg-blue-600 px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white"
+                class="ml-1 rounded bg-primary px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white"
                 data-this-stop
                 hidden></span>
             </span>
-            <span class="shrink-0 font-mono text-xs text-slate-500" data-code></span>
+            <span class="shrink-0 font-mono text-xs text-text-secondary" data-code></span>
           </a>
         </li>
       </template>
@@ -226,7 +226,7 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
       link.href = stopUrl(stop.code);
       if (current) {
         link.setAttribute('aria-current', 'location');
-        link.classList.add('bg-blue-50', 'font-semibold');
+        link.classList.add('bg-primary/10', 'font-semibold');
         const badge = row.querySelector<HTMLElement>('[data-this-stop]')!;
         badge.textContent = labels.thisStop;
         badge.hidden = false;

@@ -9,7 +9,7 @@
 // next visit. To reset every cache, bump VERSION. To remove the service worker from all users,
 // see "Service worker" in the README.
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const ASSETS = `assets-${VERSION}`;
 const PAGES = `pages-${VERSION}`;
 /** Pages kept for offline use, most recently visited first (there are over 1,000 stop pages). */
