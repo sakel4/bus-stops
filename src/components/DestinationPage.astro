@@ -50,15 +50,15 @@ const jsonLd = [
 
       <header>
         <h1 class="text-2xl font-semibold">{title}</h1>
-        <p class="mt-2 text-slate-700">{destination.about[lang]}</p>
-        <p class="mt-1 text-sm text-slate-500">
+        <p class="mt-2 text-text-primary">{destination.about[lang]}</p>
+        <p class="mt-1 text-sm text-text-secondary">
           {t('destination.distance', { distance: formatDistance(centreMeters, lang) })}
         </p>
       </header>
 
       <section class="card p-4">
         <h2 class="font-semibold">{t('destination.lines')}</h2>
-        <p class="mt-1 mb-3 text-sm text-slate-500">{t('destination.linesIntro')}</p>
+        <p class="mt-1 mb-3 text-sm text-text-secondary">{t('destination.linesIntro')}</p>
         <ul class="flex flex-col gap-2">
           {
             lineCodes.map((line) => (
@@ -71,7 +71,7 @@ const jsonLd = [
                 >
                   {line}
                 </a>
-                <span class="text-sm text-slate-700">{lineNames.get(line) ?? t('line.title', { line })}</span>
+                <span class="text-sm text-text-primary">{lineNames.get(line) ?? t('line.title', { line })}</span>
               </li>
             ))
           }
@@ -80,8 +80,8 @@ const jsonLd = [
 
       <section class="card p-4">
         <h2 class="font-semibold">{t('destination.stops')}</h2>
-        <p class="mt-1 mb-3 text-sm text-slate-500">{t('destination.stopsIntro')}</p>
-        <ul class="divide-y divide-slate-100">
+        <p class="mt-1 mb-3 text-sm text-text-secondary">{t('destination.stopsIntro')}</p>
+        <ul class="divide-y divide-surface-muted">
           {stops.map((stop) => <StopRow lang={lang} stop={stop} />)}
         </ul>
       </section>
@@ -90,7 +90,7 @@ const jsonLd = [
         nearby.length > 0 && (
           <section class="card p-4">
             <h2 class="mb-3 font-semibold">{t('destination.nearby')}</h2>
-            <ul class="divide-y divide-slate-100">
+            <ul class="divide-y divide-surface-muted">
               {nearby.map(({ stop, meters }) => (
                 <StopRow lang={lang} stop={stop} distance={formatDistance(meters, lang)} />
               ))}
@@ -99,7 +99,7 @@ const jsonLd = [
         )
       }
 
-      <section class="flex flex-col gap-3 text-sm text-slate-500">
+      <section class="flex flex-col gap-3 text-sm text-text-secondary">
         <p>{t('destination.note')}</p>
         <a href={localizePath(lang, 'schedules')} class="btn-secondary self-start">
           {t('destination.timetables')}

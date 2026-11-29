@@ -42,7 +42,7 @@ const mapData = {
   import { canLocate, LOCATE_ICON_PATH } from '../lib/geo';
   import { canHover, createMap, escape, STOP_STYLE, stopMarker, stopPopupHtml } from '../lib/map';
 
-  const HIGHLIGHT_STYLE = { color: '#c2410c', fillColor: '#f97316', fillOpacity: 1 };
+  const HIGHLIGHT_STYLE = { color: '#142B3B', fillColor: '#E58A55', fillOpacity: 1 };
 
   /** Small dots for the whole city, bigger ones (easier to tap) on the street level. */
   const radiusFor = (zoom: number) => Math.min(8, Math.max(3, zoom - 9));
@@ -181,7 +181,7 @@ const mapData = {
       const here = L.latLng(position.lat, position.lng);
       L.circle(here, {
         radius: position.accuracy,
-        color: '#ea580c',
+        color: '#E58A55',
         weight: 1,
         fillOpacity: 0.1,
         interactive: false,
@@ -190,7 +190,7 @@ const mapData = {
         radius: 8,
         color: '#ffffff',
         weight: 3,
-        fillColor: '#ea580c',
+        fillColor: '#E58A55',
         fillOpacity: 1,
       })
         .bindTooltip(labels.you)

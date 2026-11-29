@@ -13,14 +13,14 @@ const { lang, path } = Astro.props;
 const t = useTranslations(lang);
 const current = (active: boolean) => (active ? 'page' : undefined);
 const tab =
-  'flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium text-slate-500 transition-colors hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none focus-visible:ring-inset aria-[current=page]:text-blue-700';
-const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100';
+  'flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-medium text-text-secondary transition-colors hover:text-text-primary focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none focus-visible:ring-inset aria-[current=page]:text-primary';
+const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-text-primary hover:bg-surface-muted';
 ---
 
 <!-- Phones and small tablets: app-style tab bar in place of the header links and the footer (Layout.astro). -->
 <nav
   aria-label={t('nav.main')}
-  class="flex border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+  class="flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
 >
   <a href={localizePath(lang)} class={tab} aria-current={current(path === '')}>
     <svg class="size-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -70,7 +70,7 @@ const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-7
 
 <!-- "More" bottom sheet: the links that sit in the footer on larger screens. -->
 <dialog
-  class="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-white p-0 shadow-xl backdrop:bg-slate-900/50"
+  class="mx-0 mt-auto mb-0 w-full max-w-none rounded-t-2xl bg-surface p-0 shadow-xl backdrop:bg-brand/50"
   aria-label={t('nav.more')}
   closedby="any"
   data-more-sheet
@@ -83,13 +83,13 @@ const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-7
       href={KOFI_URL}
       target="_blank"
       rel="noopener"
-      class="mt-1 flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2.5 text-sm font-medium text-blue-800 ring-1 ring-blue-200 ring-inset hover:bg-blue-100"
+      class="mt-1 flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-2.5 text-sm font-medium text-primary-hover ring-1 ring-primary/25 ring-inset hover:bg-primary/15"
       data-support-open
     >
       <img src="/kofi_symbol.svg" alt="" width="25" height="20" class="h-4 w-auto" />
       {t('support.link')}
     </a>
-    <p class="px-3 pt-2 text-xs text-slate-500">{t('footer.disclaimer')}</p>
+    <p class="px-3 pt-2 text-xs text-text-secondary">{t('footer.disclaimer')}</p>
   </div>
 </dialog>
 

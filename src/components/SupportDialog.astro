@@ -12,12 +12,12 @@ const t = useTranslations(lang);
 ---
 
 <!-- Footer link: opens the dialog below. Without JavaScript it goes straight to Ko-fi.
-     A light blue pill with the Ko-fi cup, so it stands out among the plain footer links. -->
+     A light teal pill with the Ko-fi cup, so it stands out among the plain footer links. -->
 <a
   href={KOFI_URL}
   target="_blank"
   rel="noopener"
-  class="inline-flex items-center gap-2 rounded-full bg-blue-50 py-1 pr-3.5 pl-2.5 font-medium text-blue-800 ring-1 ring-blue-200 transition-colors ring-inset hover:bg-blue-100 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
+  class="inline-flex items-center gap-2 rounded-full bg-primary/10 py-1 pr-3.5 pl-2.5 font-medium text-primary-hover ring-1 ring-primary/25 transition-colors ring-inset hover:bg-primary/15 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
   data-support-open
 >
   <img src="/kofi_symbol.svg" alt="" width="20" height="16" class="h-3.5 w-auto" />
@@ -25,15 +25,15 @@ const t = useTranslations(lang);
 </a>
 
 <dialog
-  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-0 text-slate-700 shadow-xl backdrop:bg-slate-900/50"
+  class="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-surface p-0 text-text-primary shadow-xl backdrop:bg-brand/50"
   aria-labelledby="support-title"
   closedby="any"
   data-support-dialog
 >
   <div class="p-6">
     <div class="flex items-start justify-between gap-4">
-      <h2 id="support-title" class="flex items-center gap-2 text-lg font-semibold text-slate-900">
-        <svg class="size-5 text-rose-500" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <h2 id="support-title" class="flex items-center gap-2 text-lg font-semibold text-text-primary">
+        <svg class="size-5 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
           <path
             d="m9.653 16.915-.005-.003-.019-.01a20.759 20.759 0 0 1-1.162-.682 22.045 22.045 0 0 1-2.582-1.9C4.045 12.733 2 10.352 2 7.5a4.5 4.5 0 0 1 8-2.828A4.5 4.5 0 0 1 18 7.5c0 2.852-2.044 5.233-3.885 6.82a22.049 22.049 0 0 1-3.744 2.582l-.019.01-.005.003h-.002a.739.739 0 0 1-.69.001l-.002-.001Z"
           ></path>
@@ -42,7 +42,7 @@ const t = useTranslations(lang);
       </h2>
       <form method="dialog">
         <button
-          class="-m-2 grid size-9 place-items-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:outline-none"
+          class="-m-2 grid size-9 place-items-center rounded-full text-text-secondary hover:bg-surface-muted hover:text-text-primary focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
           aria-label={t('support.close')}
         >
           <svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -55,7 +55,7 @@ const t = useTranslations(lang);
     </div>
 
     <div class="mt-3 space-y-3 text-sm leading-relaxed">
-      <p class="font-medium text-slate-900">{t('support.free')}</p>
+      <p class="font-medium text-text-primary">{t('support.free')}</p>
       <p>{t('support.costs')}</p>
       <p>{t('support.optional')}</p>
     </div>
@@ -64,12 +64,12 @@ const t = useTranslations(lang);
       href={KOFI_URL}
       target="_blank"
       rel="noopener"
-      class="mt-5 flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:ring-offset-2 focus-visible:outline-none"
+      class="mt-5 flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-2 focus-visible:outline-none"
     >
       <img src="/kofi_symbol.svg" alt="" width="25" height="20" class="h-5 w-auto" />
       {t('support.donate')}
     </a>
-    <p class="mt-2 text-center text-xs text-slate-500">{t('support.external')}</p>
+    <p class="mt-2 text-center text-xs text-text-secondary">{t('support.external')}</p>
   </div>
 </dialog>
 

@@ -14,7 +14,7 @@ const t = useTranslations(getLang(Astro.currentLocale));
 
 <div class={className} role="status" data-error hidden>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-sm text-slate-500">{message}</p>
+    <p class="text-sm text-text-secondary">{message}</p>
     <button type="button" class="btn-secondary" data-retry>{t('arrivals.retry')}</button>
   </div>
 </div>
