@@ -76,6 +76,11 @@ const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-text-pr
   data-more-sheet
 >
   <div class="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+    <!-- Hidden until the script below knows the browser can install the app (or, on iOS, explain how). -->
+    <button type="button" class:list={[sheetLink, 'w-full text-left']} hidden data-install>
+      {t('nav.install')}
+    </button>
+    <p class="px-3 pb-2 text-xs text-text-secondary" hidden data-install-ios>{t('nav.installIos')}</p>
     <a href={localizePath(lang, 'faq')} class={sheetLink}>{t('footer.faq')}</a>
     <a href={localizePath(lang, 'privacy')} class={sheetLink}>{t('footer.privacy')}</a>
     <!-- Opens the support dialog (SupportDialog.astro); without JavaScript it goes to Ko-fi. -->
@@ -102,6 +107,41 @@ const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-text-pr
     // Close on a backdrop click (browsers without closedby="any") and when a link is followed.
     sheet.addEventListener('click', (event) => {
       if (event.target === sheet || (event.target as Element).closest('a')) sheet.close();
+    });
+  }
+
+  // Install option. Chromium (Android) fires beforeinstallprompt only when the app is installable
+  // and not yet installed. iOS has no install API, so there the option shows Share → Add to Home Screen.
+  const install = document.querySelector<HTMLButtonElement>('[data-install]');
+  const iosHint = document.querySelector<HTMLParagraphElement>('[data-install-ios]');
+  const standalone =
+    matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  // iPadOS reports itself as a Mac; the touch check tells them apart.
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  let installPrompt: (Event & { prompt(): Promise<unknown> }) | null = null;
+
+  if (install && iosHint) {
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      installPrompt = event as typeof installPrompt;
+      install.hidden = false;
+    });
+    window.addEventListener('appinstalled', () => (install.hidden = true));
+    if (ios && !standalone) install.hidden = false;
+
+    install.addEventListener('click', async () => {
+      if (!installPrompt) {
+        iosHint.hidden = false;
+        return;
+      }
+      sheet?.close();
+      await installPrompt.prompt();
+      // The prompt can be used only once; Chromium fires beforeinstallprompt again if the user dismissed it.
+      installPrompt = null;
+      install.hidden = true;
     });
   }
 </script>
