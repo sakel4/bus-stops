@@ -63,9 +63,9 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
   <template data-row>
     <li class="flex items-center gap-3 py-2.5">
       <a class="line-chip min-w-12 shrink-0 px-2 py-1 text-center" data-line></a>
-      <span class="min-w-0 flex-1 truncate text-sm" data-destination></span>
+      <span class="min-w-0 flex-1 line-clamp-2 text-sm" data-destination></span>
       <span class="flex shrink-0 flex-col items-end tabular-nums">
-        <span class="text-sm font-semibold" data-minutes></span>
+        <span class="text-lg leading-tight font-bold" data-minutes></span>
         <span class="text-xs text-text-secondary" data-clock></span>
       </span>
     </li>
@@ -119,7 +119,10 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
         line.title = line.ariaLabel = labels.lineLink.replace('{line}', arrival.line);
       }
       row.querySelector('[data-destination]')!.textContent = arrival.destination;
-      row.querySelector('[data-minutes]')!.textContent = formatMinutes(arrival.minutes);
+      const minutes = row.querySelector('[data-minutes]')!;
+      minutes.textContent = formatMinutes(arrival.minutes);
+      // A bus that is here now gets the colour of a go signal.
+      if (arrival.minutes < 1) minutes.classList.add('text-success');
       // Estimated clock time; skipped for 'Now' since it adds nothing.
       if (arrival.minutes >= 1) {
         row.querySelector('[data-clock]')!.textContent = formatClock(
