@@ -4,6 +4,7 @@ import stopsEn from '../data/stops_en.json';
 import stopBearings from '../data/stop_bearings.json';
 import { defaultLang, type Lang } from '../i18n/ui';
 import { localizePath } from '../i18n/utils';
+import { distanceMeters } from './geo';
 
 /** The fields we use from src/data/stops_<lang>.json (the files also have an unused `id`). */
 interface RawStop {
@@ -87,4 +88,14 @@ export function getStopPath(stop: Pick<Stop, 'code'>): string {
 /** Localized URL of the stop details page (src/pages/[en/]stops/[code].astro). */
 export function getStopUrl(stop: Pick<Stop, 'code'>, lang: Lang): string {
   return localizePath(lang, getStopPath(stop));
+}
+
+/** The `count` stops closest to `stop` (itself excluded), nearest first, with their distance in metres. */
+export function getNearbyStops(stop: Stop, lang: Lang, count = 5): { stop: Stop; meters: number }[] {
+  const here = { lat: stop.latitude, lng: stop.longitude };
+  return getStops(lang)
+    .filter((other) => other.code !== stop.code)
+    .map((other) => ({ stop: other, meters: distanceMeters(here, { lat: other.latitude, lng: other.longitude }) }))
+    .sort((a, b) => a.meters - b.meters)
+    .slice(0, count);
 }

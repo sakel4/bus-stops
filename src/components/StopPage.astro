@@ -9,7 +9,8 @@ import { getLineColor } from '../lib/lines';
 import { STAR_ICON_PATH } from '../lib/favorites';
 import { getDestinationUrl, getDestinationsForStop } from '../lib/destinations';
 import { breadcrumbJsonLd, busStopJsonLd } from '../lib/seo';
-import { getStopName, getStopPath, getStopUrl, type Stop } from '../lib/stops';
+import { getNearbyStops, getStopName, getStopPath, getStopUrl, type Stop } from '../lib/stops';
+import { formatDistance } from '../lib/geo';
 
 interface Props {
   stop: Stop;
@@ -33,6 +34,9 @@ const metaTitle =
   fullTitle.length <= MAX_TITLE_LENGTH ? fullTitle : t('stop.metaTitleShort', { name, code: stop.code });
 const metaDescription = t('stop.metaDescription', { name, code: stop.code, lines });
 const destinations = getDestinationsForStop(stop.code);
+// Links and text unique to each stop: without them the ~1,000 stop pages look alike to search
+// engines (live arrivals load in the browser, so crawlers don't see them).
+const nearby = getNearbyStops(stop, lang);
 const jsonLd = [
   busStopJsonLd(stop, lang, Astro.site),
   breadcrumbJsonLd(lang, Astro.site, [[name, getStopUrl(stop, lang)]]),
@@ -122,6 +126,23 @@ const jsonLd = [
         <p class="border-t border-border px-4 py-2 text-xs text-text-secondary">
           {t('stop.coordinates')}: {stop.latitude.toFixed(6)}, {stop.longitude.toFixed(6)}
         </p>
+      </section>
+
+      <section class="card p-4">
+        <h2 class="mb-2 font-semibold">{t('stop.nearby')}</h2>
+        <ul class="divide-y divide-surface-muted">
+          {
+            nearby.map(({ stop: other, meters }) => (
+              <li class="flex items-baseline justify-between gap-3 py-2">
+                <a href={getStopUrl(other, lang)} class="min-w-0 font-medium break-words text-primary hover:underline">
+                  {getStopName(other, lang)}
+                  <span class="ms-1.5 font-mono text-xs text-text-secondary">{other.code}</span>
+                </a>
+                <span class="shrink-0 text-sm text-text-secondary">{formatDistance(meters, lang)}</span>
+              </li>
+            ))
+          }
+        </ul>
       </section>
     </article>
   </div>

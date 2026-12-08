@@ -10,6 +10,10 @@ User-agent: *
 Allow: /
 # Live data endpoints: change every few seconds and call a third-party API, so not worth crawling.
 Disallow: /api/
+# Except line routes: the line pages render their stop list from them, so without them Google sees
+# an empty page (reported as a soft 404). CDN-cached for an hour. The longest matching rule wins.
+Allow: /api/lines/
+Disallow: /api/lines/*/live
 
 Sitemap: ${sitemap}
 `;
