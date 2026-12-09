@@ -144,7 +144,7 @@ const BUS_ICON =
  * points at the bus's position.
  */
 export function busMarker(
-  bus: { line: string; color: string; position: [number, number]; label: string },
+  bus: { line: string; color: string; position: [number, number]; label: string; time?: string },
   { faded = false } = {},
 ): L.Marker {
   return L.marker(bus.position, {
@@ -153,8 +153,10 @@ export function busMarker(
       className: '',
       // A zero-size anchor at the bus's position; the callout is drawn above it (global.css).
       html:
-        `<span class="bus-marker${faded ? ' is-faded' : ''}" style="--line-color:${escape(bus.color)}">` +
-        `<span class="bus-marker-icon">${BUS_ICON}</span>${escape(bus.line)}</span>`,
+        `<span class="bus-marker${faded ? ' is-faded' : ''}${bus.time ? ' has-time' : ''}" style="--line-color:${escape(bus.color)}">` +
+        `<span class="bus-marker-icon">${BUS_ICON}</span>${escape(bus.line)}` +
+        (bus.time ? `<span class="bus-marker-time">${escape(bus.time)}</span>` : '') +
+        '</span>',
       iconSize: [0, 0],
       iconAnchor: [0, 0],
     }),

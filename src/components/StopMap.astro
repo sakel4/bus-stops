@@ -14,7 +14,7 @@ const t = useTranslations(lang);
 // Templates the browser fills in; placeholders are kept as-is.
 const labels = {
   touchHint: t('map.touchHint'),
-  bus: t('map.bus', { line: '{line}', time: '{time}' }),
+  bus: t('map.bus', { line: '{line}', destination: '{destination}', time: '{time}' }),
 };
 ---
 
@@ -90,8 +90,16 @@ const labels = {
           line: arrival.line,
           color: getLineColor(arrival.line),
           position: arrival.position,
-          label: labels.bus.replace('{line}', arrival.line).replace('{time}', arrival.time),
-        }).addTo(busLayer);
+          // Shown on the marker: two buses of the same line differ by when they arrive.
+          time: arrival.time,
+          label: labels.bus
+            .replace('{line}', arrival.line)
+            .replace('{destination}', arrival.destination)
+            .replace('{time}', arrival.time),
+        })
+          // Where callouts overlap, the bus arriving soonest is drawn on top.
+          .setZIndexOffset(1000 + (60 - Math.min(arrival.minutes, 60)) * 1000)
+          .addTo(busLayer);
       }
 
       // Only once: after that, leave the view to the user.
@@ -99,7 +107,8 @@ const labels = {
       if (!fitted && soon.length > 0) {
         fitted = true;
         const bounds = L.latLngBounds([position, ...soon.map((a) => a.position!)]);
-        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 17 });
+        // Callouts sit above and to the right of each bus: leave room so none is cut off.
+        map.fitBounds(bounds, { paddingTopLeft: [40, 50], paddingBottomRight: [90, 20], maxZoom: 17 });
       }
     };
     if (latest) onArrivals(latest);
