@@ -89,6 +89,23 @@
   }
 }
 
+/* Arrivals filter toggle; set --line to the line colour. Off: outlined in the line colour with
+   dark text (readable whatever the colour); on: filled like a line-chip. */
+@utility line-filter {
+  @apply inline-flex min-w-11 items-center justify-center gap-1 rounded-md bg-surface px-2.5 py-1.5 font-mono text-sm font-semibold text-text-primary transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1 focus-visible:outline-none;
+  box-shadow: inset 0 0 0 2px var(--line);
+
+  &[aria-pressed='true'] {
+    @apply text-white shadow-sm;
+    background-color: var(--line);
+  }
+
+  /* Checkmark only on picked lines: shows it is a multi-select without relying on colour. */
+  &[aria-pressed='false'] svg {
+    display: none;
+  }
+}
+
 /* White scroll area with a shadow at the edge that has more content, so it reads as scrollable.
    The white "covers" scroll with the content and hide the fixed shadows once an end is reached. */
 @utility scroll-shadows {
