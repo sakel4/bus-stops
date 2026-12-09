@@ -52,6 +52,7 @@ const locateLabels = {
         <input
           id="stop-search"
           type="search"
+          enterkeyhint="search"
           autocomplete="off"
           placeholder={t('search.placeholder')}
           class="form-field pl-9"
@@ -433,6 +434,11 @@ const locateLabels = {
       clearNearest();
       if (view === 'favorites') setView('all');
       applyFilter();
+    });
+
+    // Phones: the keyboard's Search key should close the keyboard; results are already filtered.
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') input.blur();
     });
 
     // --- Favourites ----------------------------------------------------------------
