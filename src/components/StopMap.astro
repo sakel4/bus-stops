@@ -52,9 +52,10 @@ const labels = {
   });
 
   // A tapped arrival row (StopArrivals.astro) sends the bus's index in the latest arrivals.
-  // The page scrolls to the map; the map itself does not move (it stays framed on the stop).
+  // The page scrolls to the map; the map moves only if that bus is off screen, and then frames
+  // the bus together with the stop (the stop always stays in view).
   let pendingHighlight: number | undefined;
-  let onHighlight: ((index: number) => void) | undefined;
+  let onHighlight: ((index: number, delay: number) => void) | undefined;
   window.addEventListener('stop:highlight', (event) => {
     const index = (event as CustomEvent<number>).detail;
     const rect = container?.getBoundingClientRect();
@@ -65,8 +66,7 @@ const labels = {
     }
     if (!onHighlight) pendingHighlight = index;
     // After a scroll, wait for it (and a first framing) to settle so the pops are seen.
-    else if (offScreen) setTimeout(() => onHighlight?.(index), HIGHLIGHT_DELAY_MS);
-    else onHighlight(index);
+    else onHighlight(index, offScreen ? HIGHLIGHT_DELAY_MS : 0);
   });
 
   // The map sits below the arrivals, often off screen on phones. Creating it only when it comes
@@ -94,6 +94,13 @@ const labels = {
       17,
     );
 
+    // Callouts sit above and to the right of each bus: leave room so none is cut off.
+    const fitOptions: L.FitBoundsOptions = {
+      paddingTopLeft: [40, 50],
+      paddingBottomRight: [90, 20],
+      maxZoom: 17,
+    };
+
     const bearing = container.dataset.bearing ? Number(container.dataset.bearing) : null;
     stopMarker(position, { ...STOP_STYLE, radius: 8, weight: 2, bearing }).addTo(map);
 
@@ -105,22 +112,39 @@ const labels = {
     // Where callouts overlap, the bus arriving soonest is drawn on top.
     const zIndexFor = (minutes: number) => 1000 + (60 - Math.min(minutes, 60)) * 1000;
     let endHighlight: (() => void) | undefined;
+    // A newer tap cancels an older one that is still waiting for its delay or map move.
+    let highlightId = 0;
 
-    onHighlight = (index) => {
+    onHighlight = (index, delay) => {
       endHighlight?.();
+      const id = ++highlightId;
+      // Take the bus now: arrivals refreshed during the delay would shift the indexes.
       const marker = markers[index];
-      const callout = marker?.getElement()?.querySelector('.bus-marker');
-      if (!marker || !callout) return;
+      if (!marker) return;
       const base = zIndexFor(latest!.arrivals[index].minutes);
-      marker.setZIndexOffset(1_000_000);
-      callout.classList.add('is-highlighted');
-      const timer = setTimeout(() => endHighlight?.(), 1600);
-      endHighlight = () => {
-        clearTimeout(timer);
-        callout.classList.remove('is-highlighted');
-        marker.setZIndexOffset(base);
-        endHighlight = undefined;
+
+      const pop = () => {
+        const callout = marker.getElement()?.querySelector('.bus-marker');
+        if (id !== highlightId || !callout) return;
+        marker.setZIndexOffset(1_000_000);
+        callout.classList.add('is-highlighted');
+        const timer = setTimeout(() => endHighlight?.(), 1600);
+        endHighlight = () => {
+          clearTimeout(timer);
+          callout.classList.remove('is-highlighted');
+          marker.setZIndexOffset(base);
+          endHighlight = undefined;
+        };
       };
+
+      setTimeout(() => {
+        // Gone if the arrivals were refreshed meanwhile; better no pop than the wrong bus.
+        if (id !== highlightId || !busLayer.hasLayer(marker)) return;
+        // pad(-0.1): a bus right at the edge would have its callout cut off.
+        if (map.getBounds().pad(-0.1).contains(marker.getLatLng())) return pop();
+        map.once('moveend', pop);
+        map.fitBounds(L.latLngBounds([position, marker.getLatLng()]), fitOptions);
+      }, delay);
     };
 
     onArrivals = ({ arrivals }) => {
@@ -149,16 +173,14 @@ const labels = {
       if (!fitted && soon.length > 0) {
         fitted = true;
         const bounds = L.latLngBounds([position, ...soon.map((a) => a.position!)]);
-        // Callouts sit above and to the right of each bus: leave room so none is cut off.
-        map.fitBounds(bounds, { paddingTopLeft: [40, 50], paddingBottomRight: [90, 20], maxZoom: 17 });
+        map.fitBounds(bounds, fitOptions);
       }
     };
     if (latest) onArrivals(latest);
     if (pendingHighlight !== undefined) {
       // The map was created by the scroll to it: wait for the first framing to settle.
-      const index = pendingHighlight;
+      onHighlight(pendingHighlight, HIGHLIGHT_DELAY_MS);
       pendingHighlight = undefined;
-      setTimeout(() => onHighlight?.(index), HIGHLIGHT_DELAY_MS);
     }
   }
 </script>
