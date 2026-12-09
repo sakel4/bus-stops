@@ -88,13 +88,28 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
   <RetryMessage message={t('arrivals.error')} />
 
   <template data-row>
-    <li class="flex items-center gap-3 py-2.5">
-      <a class="line-chip min-w-12 shrink-0 px-2 py-1 text-center" data-line></a>
-      <span class="min-w-0 flex-1 line-clamp-2 text-sm" data-destination></span>
-      <span class="flex shrink-0 flex-col items-end tabular-nums">
-        <span class="text-lg leading-tight font-bold" data-minutes></span>
-        <span class="text-xs text-text-secondary" data-clock></span>
-      </span>
+    <!-- The whole row, edge to edge in the card, is one tap target (the button's ::after covers it);
+         the line chip sits above it and keeps opening the line page. -->
+    <li class="relative -mx-4 flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted">
+      <a class="line-chip relative z-10 min-w-12 shrink-0 px-2 py-1 text-center" data-line></a>
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary/50 focus-visible:after:ring-inset"
+        title={t('arrivals.showOnMap')}
+        data-show
+      >
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="line-clamp-2 text-sm" data-destination></span>
+          <span class="text-xs text-text-secondary" role="status" data-no-position hidden>
+            {t('arrivals.noPosition')}
+          </span>
+        </span>
+        <span class="flex shrink-0 flex-col items-end tabular-nums">
+          <span class="text-lg leading-tight font-bold" data-minutes></span>
+          <span class="text-xs text-text-secondary" data-clock></span>
+        </span>
+        <span class="sr-only">{t('arrivals.showOnMap')}</span>
+      </button>
     </li>
   </template>
 </section>
@@ -145,8 +160,11 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
 
     const formatClock = (date: Date) => date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-    const renderRow = (arrival: Arrival, fetchedAt: Date) => {
+    const renderRow = (arrival: Arrival, fetchedAt: Date, index: number) => {
       const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      // Index in the arrivals sent to the map, so it finds its marker; empty when the bus has no
+      // known position (no marker), so a tap explains that instead.
+      row.querySelector<HTMLElement>('[data-show]')!.dataset.show = arrival.position ? String(index) : '';
       const line = row.querySelector<HTMLAnchorElement>('[data-line]')!;
       line.textContent = arrival.line;
       line.style.backgroundColor = getLineColor(arrival.line);
@@ -207,7 +225,12 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
       const fetchedAt = new Date(updatedAt);
       const shown = filterByLines(arrivals, selected);
       renderFilters(arrivals);
-      states.list.replaceChildren(...shown.map((a) => renderRow(a, fetchedAt)));
+      // Rows are rebuilt every refresh: keep keyboard focus on the same row (or the last one).
+      const focusedRow = [...states.list.children].findIndex((li) => li.contains(document.activeElement));
+      states.list.replaceChildren(...shown.map((a, i) => renderRow(a, fetchedAt, i)));
+      if (focusedRow >= 0) {
+        states.list.children[Math.min(focusedRow, shown.length - 1)]?.querySelector<HTMLElement>('[data-show]')?.focus();
+      }
       updated.textContent = labels.updated.replace('{time}', formatClock(fetchedAt));
       show(shown.length > 0 ? 'list' : arrivals.length > 0 ? 'filtered' : 'empty');
       // The stop map (StopMap.astro) shows where these buses are; it follows the filter.
@@ -220,6 +243,18 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
       if (line === '') selected.clear();
       else if (!selected.delete(line)) selected.add(line);
       render();
+    });
+    // The stop map (StopMap.astro) briefly highlights the bus's marker.
+    states.list.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('button[data-show]');
+      if (!button) return;
+      if (button.dataset.show) {
+        window.dispatchEvent(new CustomEvent('stop:highlight', { detail: Number(button.dataset.show) }));
+        return;
+      }
+      const note = button.querySelector<HTMLElement>('[data-no-position]')!;
+      note.hidden = false;
+      setTimeout(() => (note.hidden = true), 4000);
     });
     part('show-all').addEventListener('click', () => {
       selected.clear();

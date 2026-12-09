@@ -38,6 +38,8 @@ const labels = {
 
   /** On the first update, zoom out to show the buses arriving within this many minutes. */
   const FIT_MINUTES = 10;
+  /** Wait before highlighting a marker after scrolling the page to the map. */
+  const HIGHLIGHT_DELAY_MS = 400;
 
   const container = document.querySelector<HTMLElement>('[data-stop-map]');
 
@@ -47,6 +49,24 @@ const labels = {
   window.addEventListener('stop:arrivals', (event) => {
     latest = (event as CustomEvent<StopArrivalsDetail>).detail;
     onArrivals?.(latest);
+  });
+
+  // A tapped arrival row (StopArrivals.astro) sends the bus's index in the latest arrivals.
+  // The page scrolls to the map; the map itself does not move (it stays framed on the stop).
+  let pendingHighlight: number | undefined;
+  let onHighlight: ((index: number) => void) | undefined;
+  window.addEventListener('stop:highlight', (event) => {
+    const index = (event as CustomEvent<number>).detail;
+    const rect = container?.getBoundingClientRect();
+    const offScreen = !!rect && (rect.top < 0 || rect.bottom > window.innerHeight);
+    if (offScreen) {
+      const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      container!.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' });
+    }
+    if (!onHighlight) pendingHighlight = index;
+    // After a scroll, wait for it (and a first framing) to settle so the pops are seen.
+    else if (offScreen) setTimeout(() => onHighlight?.(index), HIGHLIGHT_DELAY_MS);
+    else onHighlight(index);
   });
 
   // The map sits below the arrivals, often off screen on phones. Creating it only when it comes
@@ -80,13 +100,36 @@ const labels = {
     // Live buses, from the arrivals that StopArrivals.astro loads and refreshes.
     const busLayer = L.layerGroup().addTo(map);
     let fitted = false;
+    // By index in the latest arrivals; undefined for buses with no known position.
+    let markers: (L.Marker | undefined)[] = [];
+    // Where callouts overlap, the bus arriving soonest is drawn on top.
+    const zIndexFor = (minutes: number) => 1000 + (60 - Math.min(minutes, 60)) * 1000;
+    let endHighlight: (() => void) | undefined;
+
+    onHighlight = (index) => {
+      endHighlight?.();
+      const marker = markers[index];
+      const callout = marker?.getElement()?.querySelector('.bus-marker');
+      if (!marker || !callout) return;
+      const base = zIndexFor(latest!.arrivals[index].minutes);
+      marker.setZIndexOffset(1_000_000);
+      callout.classList.add('is-highlighted');
+      const timer = setTimeout(() => endHighlight?.(), 1600);
+      endHighlight = () => {
+        clearTimeout(timer);
+        callout.classList.remove('is-highlighted');
+        marker.setZIndexOffset(base);
+        endHighlight = undefined;
+      };
+    };
 
     onArrivals = ({ arrivals }) => {
+      endHighlight?.();
       busLayer.clearLayers();
 
-      for (const arrival of arrivals) {
-        if (!arrival.position) continue;
-        busMarker({
+      markers = arrivals.map((arrival) => {
+        if (!arrival.position) return undefined;
+        return busMarker({
           line: arrival.line,
           color: getLineColor(arrival.line),
           position: arrival.position,
@@ -97,10 +140,9 @@ const labels = {
             .replace('{destination}', arrival.destination)
             .replace('{time}', arrival.time),
         })
-          // Where callouts overlap, the bus arriving soonest is drawn on top.
-          .setZIndexOffset(1000 + (60 - Math.min(arrival.minutes, 60)) * 1000)
+          .setZIndexOffset(zIndexFor(arrival.minutes))
           .addTo(busLayer);
-      }
+      });
 
       // Only once: after that, leave the view to the user.
       const soon = arrivals.filter((a) => a.position && a.minutes <= FIT_MINUTES);
@@ -112,5 +154,11 @@ const labels = {
       }
     };
     if (latest) onArrivals(latest);
+    if (pendingHighlight !== undefined) {
+      // The map was created by the scroll to it: wait for the first framing to settle.
+      const index = pendingHighlight;
+      pendingHighlight = undefined;
+      setTimeout(() => onHighlight?.(index), HIGHLIGHT_DELAY_MS);
+    }
   }
 </script>
