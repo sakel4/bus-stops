@@ -28,3 +28,18 @@ export interface LiveArrivalsResponse {
 export function getLiveArrivalsUrl(stop: Pick<Stop, 'code'>, lang: Lang): string {
   return `/api/stops/${stop.code}/live?lang=${lang}`;
 }
+
+/** Arrivals on the lines picked in the stop page filter; none picked means all. The list and the map show these. */
+export function filterByLines<T extends Pick<Arrival, 'line'>>(arrivals: T[], selected: ReadonlySet<string>): T[] {
+  return selected.size > 0 ? arrivals.filter((a) => selected.has(a.line)) : arrivals;
+}
+
+/**
+ * Lines offered as filter toggles, in number order: those arriving plus those picked, so a picked
+ * line whose bus has gone stays visible.
+ */
+export function filterLineOptions(arrivals: Pick<Arrival, 'line'>[], selected: ReadonlySet<string>): string[] {
+  return [...new Set([...arrivals.map((a) => a.line), ...selected])].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+}

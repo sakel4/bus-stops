@@ -81,27 +81,6 @@ const jsonLd = [
         </button>
       </header>
 
-      <section class="card p-4">
-        <h2 class="mb-3 font-semibold">{t('stop.lines')}</h2>
-        <ul class="flex flex-wrap gap-2">
-          {
-            stop.lineCodes.map((line) => (
-              <li>
-                <a
-                  href={getLineUrl(line, lang, stop.code)}
-                  class="line-chip block px-2.5 py-1"
-                  style={{ backgroundColor: getLineColor(line) }}
-                  title={t('stop.lineLink', { line })}
-                  aria-label={t('stop.lineLink', { line })}
-                >
-                  {line}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-
       <StopArrivals lang={lang} stop={stop} />
 
       {
@@ -151,6 +130,34 @@ const jsonLd = [
           </span>
         </a>
       </section>
+
+      <!-- Collapsed by default so the live arrivals stay the focus; the links stay in the HTML for search engines. -->
+      <details class="group card">
+        <summary class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[inherit] p-4 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+          <!-- Plain text, not h2: screen readers treat summary as a button and drop a heading inside it. -->
+          <span class="font-semibold">{t('stop.linesHere', { count: stop.lineCodes.length })}</span>
+          <svg class="size-5 shrink-0 text-text-secondary transition-transform group-open:rotate-180 motion-reduce:transition-none" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd"></path>
+          </svg>
+        </summary>
+        <ul class="flex flex-wrap gap-2 px-4 pb-4">
+          {
+            stop.lineCodes.map((line) => (
+              <li>
+                <a
+                  href={getLineUrl(line, lang, stop.code)}
+                  class="line-chip block px-2.5 py-1"
+                  style={{ backgroundColor: getLineColor(line) }}
+                  title={t('stop.lineLink', { line })}
+                  aria-label={t('stop.lineLink', { line })}
+                >
+                  {line}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
 
       <section class="card p-4">
         <h2 class="mb-2 font-semibold">{t('stop.nearby')}</h2>

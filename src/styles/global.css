@@ -89,6 +89,23 @@
   }
 }
 
+/* Arrivals filter toggle; set --line to the line colour. Off: outlined in the line colour with
+   dark text (readable whatever the colour); on: filled like a line-chip. */
+@utility line-filter {
+  @apply inline-flex min-w-11 items-center justify-center gap-1 rounded-md bg-surface px-2.5 py-1.5 font-mono text-sm font-semibold text-text-primary transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-offset-1 focus-visible:outline-none;
+  box-shadow: inset 0 0 0 2px var(--line);
+
+  &[aria-pressed='true'] {
+    @apply text-white shadow-sm;
+    background-color: var(--line);
+  }
+
+  /* Checkmark only on picked lines: shows it is a multi-select without relying on colour. */
+  &[aria-pressed='false'] svg {
+    display: none;
+  }
+}
+
 /* White scroll area with a shadow at the edge that has more content, so it reads as scrollable.
    The white "covers" scroll with the content and hide the fixed shadows once an end is reached. */
 @utility scroll-shadows {
@@ -169,6 +186,48 @@
   .is-faded & {
     background-color: var(--line-color);
     color: #fff;
+  }
+}
+
+/* Stop map callout with the arrival time: one pill outlined in the line colour, line code on
+   colour, time on white. Shifted so the tail sits under the line code (not the seam) while its
+   tip stays on the bus. */
+.bus-marker.has-time {
+  box-shadow:
+    0 0 0 2px var(--line-color),
+    0 0 0 3.5px #fff,
+    0 2px 6px rgb(0 0 0 / 0.35);
+  transform: translate(-21px, calc(-100% - 7px));
+  /* Highlights grow from the tail, so the marker stays pinned to the bus. */
+  transform-origin: 21px calc(100% + 7px);
+
+  /* Tapped arrival row: a halo in the line colour, and two quick pops unless motion is reduced. */
+  &.is-highlighted {
+    box-shadow:
+      0 0 0 2px var(--line-color),
+      0 0 0 3.5px #fff,
+      0 0 0 9px color-mix(in srgb, var(--line-color) 40%, transparent),
+      0 2px 6px rgb(0 0 0 / 0.35);
+    animation: bus-marker-pop 0.7s ease-in-out 2;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  &::after {
+    left: 21px;
+    bottom: -6px;
+  }
+}
+
+.bus-marker-time {
+  @apply -mr-2 ml-1 flex h-full items-center rounded-r-full bg-surface pr-2.5 pl-1.5 text-xs font-semibold text-text-primary;
+}
+
+@keyframes bus-marker-pop {
+  50% {
+    scale: 1.25;
   }
 }
 

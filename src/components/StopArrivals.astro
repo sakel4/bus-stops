@@ -20,6 +20,9 @@ const labels = {
   minutes: t('arrivals.minutes', { count: '{count}' }),
   updated: t('arrivals.updated', { time: '{time}' }),
   lineLink: t('stop.lineLink', { line: '{line}' }),
+  all: t('arrivals.all'),
+  filterHint: t('arrivals.filterHint'),
+  filterCount: t('arrivals.filterCount', { count: '{count}' }),
 };
 // Line chips link to the line page; only for lines that have one.
 const LINE_CODE = '__line__';
@@ -42,6 +45,25 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
     <p class="text-xs text-text-secondary" data-updated></p>
   </div>
 
+  <!-- Line toggles, built from the lines in the current arrivals. None pressed = all lines.
+       A tinted panel so it reads as controls, not as more arrivals. -->
+  <div class="mb-2 rounded-lg bg-surface-muted p-3" data-filter-panel hidden>
+    <p class="mb-2 flex items-center gap-1.5 text-xs text-text-secondary" id="arrivals-filter-hint">
+      <svg class="size-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <path fill-rule="evenodd" d="M2.628 1.601C5.028 1.206 7.49 1 10 1s4.973.206 7.372.601a.75.75 0 0 1 .628.74v2.288a2.25 2.25 0 0 1-.659 1.59l-4.682 4.683a2.25 2.25 0 0 0-.659 1.59v3.037c0 .684-.31 1.33-.844 1.757l-1.937 1.55A.75.75 0 0 1 8 18.25v-5.757a2.25 2.25 0 0 0-.659-1.591L2.659 6.22A2.25 2.25 0 0 1 2 4.629V2.34a.75.75 0 0 1 .628-.74Z" clip-rule="evenodd"></path>
+      </svg>
+      <span data-filter-text></span>
+    </p>
+    <div
+      class="flex flex-wrap gap-2"
+      role="group"
+      aria-label={t('arrivals.filter')}
+      aria-describedby="arrivals-filter-hint"
+      data-filters
+    >
+    </div>
+  </div>
+
   <ul class="divide-y divide-surface-muted" data-skeleton aria-hidden="true">
     {
       [0, 1, 2].map(() => (
@@ -58,33 +80,56 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
 
   <p class="text-sm text-text-secondary" role="status" data-empty hidden>{t('arrivals.empty')}</p>
 
+  <div class="flex flex-wrap items-center justify-between gap-3" role="status" data-filtered hidden>
+    <p class="text-sm text-text-secondary">{t('arrivals.filteredEmpty')}</p>
+    <button type="button" class="btn-secondary" data-show-all>{t('arrivals.showAll')}</button>
+  </div>
+
   <RetryMessage message={t('arrivals.error')} />
 
   <template data-row>
-    <li class="flex items-center gap-3 py-2.5">
-      <a class="line-chip min-w-12 shrink-0 px-2 py-1 text-center" data-line></a>
-      <span class="min-w-0 flex-1 line-clamp-2 text-sm" data-destination></span>
-      <span class="flex shrink-0 flex-col items-end tabular-nums">
-        <span class="text-lg leading-tight font-bold" data-minutes></span>
-        <span class="text-xs text-text-secondary" data-clock></span>
-      </span>
+    <!-- The whole row, edge to edge in the card, is one tap target (the button's ::after covers it);
+         the line chip sits above it and keeps opening the line page. -->
+    <li class="relative -mx-4 flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-surface-muted">
+      <a class="line-chip relative z-10 min-w-12 shrink-0 px-2 py-1 text-center" data-line></a>
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary/50 focus-visible:after:ring-inset"
+        title={t('arrivals.showOnMap')}
+        data-show
+      >
+        <span class="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span class="line-clamp-2 text-sm" data-destination></span>
+          <span class="text-xs text-text-secondary" role="status" data-no-position hidden>
+            {t('arrivals.noPosition')}
+          </span>
+        </span>
+        <span class="flex shrink-0 flex-col items-end tabular-nums">
+          <span class="text-lg leading-tight font-bold" data-minutes></span>
+          <span class="text-xs text-text-secondary" data-clock></span>
+        </span>
+        <span class="sr-only">{t('arrivals.showOnMap')}</span>
+      </button>
     </li>
   </template>
 </section>
 
 <script>
   import type { Arrival, LiveArrivalsResponse, StopArrivalsDetail } from '../lib/arrivals';
+  import { filterByLines, filterLineOptions } from '../lib/arrivals';
   import { fetchJson, partOf, poll } from '../lib/dom';
   import { getLineColor } from '../lib/lines';
 
   const REFRESH_MS = 30_000;
+  const CHECK_ICON =
+    '<svg class="size-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd"/></svg>';
 
   const root = document.querySelector<HTMLElement>('[data-stop-arrivals]');
   if (root) {
     const url = root.dataset.url!;
     const lang = root.dataset.lang;
     const labels = JSON.parse(root.dataset.labels ?? '{}') as Record<
-      'now' | 'minutes' | 'updated' | 'lineLink',
+      'now' | 'minutes' | 'updated' | 'lineLink' | 'all' | 'filterHint' | 'filterCount',
       string
     >;
     const knownLines = new Set(root.dataset.lines!.split(' '));
@@ -94,9 +139,16 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
       skeleton: part('skeleton'),
       list: part('list'),
       empty: part('empty'),
+      filtered: part('filtered'),
       error: part('error'),
     };
     const updated = part('updated');
+    const filters = part('filters');
+    const filterPanel = part('filter-panel');
+    const filterText = part('filter-text');
+    // Lines picked in the filter; empty shows every line. Not saved: each visit starts with all.
+    const selected = new Set<string>();
+    let latest: LiveArrivalsResponse | undefined;
     const rowTemplate = root.querySelector<HTMLTemplateElement>('template[data-row]')!;
 
     const show = (state: keyof typeof states) => {
@@ -108,8 +160,11 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
 
     const formatClock = (date: Date) => date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 
-    const renderRow = (arrival: Arrival, fetchedAt: Date) => {
+    const renderRow = (arrival: Arrival, fetchedAt: Date, index: number) => {
       const row = rowTemplate.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      // Index in the arrivals sent to the map, so it finds its marker; empty when the bus has no
+      // known position (no marker), so a tap explains that instead.
+      row.querySelector<HTMLElement>('[data-show]')!.dataset.show = arrival.position ? String(index) : '';
       const line = row.querySelector<HTMLAnchorElement>('[data-line]')!;
       line.textContent = arrival.line;
       line.style.backgroundColor = getLineColor(arrival.line);
@@ -139,19 +194,81 @@ const lineUrl = getLineUrl(LINE_CODE, lang, stop.code);
       window.dispatchEvent(new CustomEvent('stop:arrivals', { detail }));
     };
 
-    const render = ({ arrivals, updatedAt }: LiveArrivalsResponse) => {
-      const fetchedAt = new Date(updatedAt);
-      states.list.replaceChildren(...arrivals.map((a) => renderRow(a, fetchedAt)));
-      updated.textContent = labels.updated.replace('{time}', formatClock(fetchedAt));
-      show(arrivals.length > 0 ? 'list' : 'empty');
-      // The stop map (StopMap.astro) shows where these buses are.
-      sendToMap(arrivals);
+    const filterButton = (line: string | null) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'line-filter';
+      button.innerHTML = CHECK_ICON;
+      button.append(line ?? labels.all);
+      button.dataset.filter = line ?? '';
+      button.style.setProperty('--line', line ? getLineColor(line) : 'var(--color-text-primary)');
+      button.ariaPressed = String(line ? selected.has(line) : selected.size === 0);
+      return button;
     };
+
+    const renderFilters = (arrivals: Arrival[]) => {
+      const lines = filterLineOptions(arrivals, selected);
+      // Rebuilt every refresh: keep keyboard focus on the same toggle.
+      const focused = filters.contains(document.activeElement)
+        ? (document.activeElement as HTMLElement).dataset.filter
+        : undefined;
+      filters.replaceChildren(filterButton(null), ...lines.map(filterButton));
+      filterPanel.hidden = lines.length < 2;
+      filterText.textContent =
+        selected.size > 0 ? labels.filterCount.replace('{count}', String(selected.size)) : labels.filterHint;
+      if (focused !== undefined) filters.querySelector<HTMLElement>(`[data-filter="${CSS.escape(focused)}"]`)?.focus();
+    };
+
+    const render = () => {
+      if (!latest) return;
+      const { arrivals, updatedAt } = latest;
+      const fetchedAt = new Date(updatedAt);
+      const shown = filterByLines(arrivals, selected);
+      renderFilters(arrivals);
+      // Rows are rebuilt every refresh: keep keyboard focus on the same row (or the last one).
+      const focusedRow = [...states.list.children].findIndex((li) => li.contains(document.activeElement));
+      states.list.replaceChildren(...shown.map((a, i) => renderRow(a, fetchedAt, i)));
+      if (focusedRow >= 0) {
+        states.list.children[Math.min(focusedRow, shown.length - 1)]?.querySelector<HTMLElement>('[data-show]')?.focus();
+      }
+      updated.textContent = labels.updated.replace('{time}', formatClock(fetchedAt));
+      show(shown.length > 0 ? 'list' : arrivals.length > 0 ? 'filtered' : 'empty');
+      // The stop map (StopMap.astro) shows where these buses are; it follows the filter.
+      sendToMap(shown);
+    };
+
+    filters.addEventListener('click', (event) => {
+      const line = (event.target as HTMLElement).closest<HTMLElement>('[data-filter]')?.dataset.filter;
+      if (line === undefined) return;
+      if (line === '') selected.clear();
+      else if (!selected.delete(line)) selected.add(line);
+      render();
+    });
+    // The stop map (StopMap.astro) briefly highlights the bus's marker.
+    states.list.addEventListener('click', (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>('button[data-show]');
+      if (!button) return;
+      if (button.dataset.show) {
+        window.dispatchEvent(new CustomEvent('stop:highlight', { detail: Number(button.dataset.show) }));
+        return;
+      }
+      const note = button.querySelector<HTMLElement>('[data-no-position]')!;
+      note.hidden = false;
+      setTimeout(() => (note.hidden = true), 4000);
+    });
+    part('show-all').addEventListener('click', () => {
+      selected.clear();
+      render();
+      filters.querySelector<HTMLElement>('[data-filter=""]')?.focus();
+    });
 
     const load = async () => {
       try {
-        render(await fetchJson<LiveArrivalsResponse>(url));
+        latest = await fetchJson<LiveArrivalsResponse>(url);
+        render();
       } catch {
+        latest = undefined;
+        filterPanel.hidden = true;
         updated.textContent = '';
         show('error');
         sendToMap([]);
