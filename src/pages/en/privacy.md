@@ -3,12 +3,12 @@ layout: ../../layouts/ProseLayout.astro
 title: Privacy policy
 description: Privacy and personal data protection policy of the HopOn app under the General Data Protection Regulation (GDPR).
 path: privacy
-updated: 'Effective date: 18 November 2026'
+updated: 'Effective date: 10 December 2026'
 ---
 
 This policy describes how the "HopOn – Heraklion Bus Stops" application (the "App") processes personal data in accordance with Regulation (EU) 2016/679 (General Data Protection Regulation, "GDPR") and Greek Law 4624/2019.
 
-The App is an unofficial, non-commercial hobby project and is not affiliated with Astiko KTEL Irakleiou. It does not require an account, does not display advertising and does not use cookies. It measures traffic with anonymous, aggregated statistics (section 2.4).
+The App is an unofficial, non-commercial hobby project and is not affiliated with Astiko KTEL Irakleiou. It does not require an account, does not display advertising and does not use cookies. It measures traffic with anonymous, aggregated statistics (sections 2.4 and 2.5).
 
 ## 1. Data controller
 
@@ -48,6 +48,15 @@ The App uses Vercel Web Analytics to measure traffic. For each page view, it rec
 - **Legal basis:** the controller's legitimate interest in improving the App (Article 6(1)(f) GDPR).
 - **How it is processed:** the service does not use cookies and stores nothing on your device. Visitors are told apart using a cryptographic hash of the request, which is deleted automatically after 24 hours. Your IP address is not stored, and the controller only sees aggregated data that cannot identify individual visitors.
 
+### 2.5 Usage statistics (PostHog)
+
+The App uses PostHog, in cookieless mode, to understand how its features are used. It records the pages you visit, the page you came from (referrer), your device type, operating system and browser, and your interactions with the App, such as taps on buttons and links.
+
+- **Purpose:** understanding which features are used and where the App can be improved.
+- **Legal basis:** the controller's legitimate interest in improving the App (Article 6(1)(f) GDPR).
+- **How it is processed:** PostHog does not use cookies and stores nothing on your device. Visitors are counted using a privacy-preserving hash calculated on PostHog's servers, and your IP address is not stored with the recorded data. No account or name is ever linked to it, and the controller only uses it in aggregated form.
+- **Retention:** the data is deleted automatically after one year.
+
 ## 3. Recipients
 
 **Vercel Inc.** (440 N Barranca Ave #4133, Covina, CA 91723, USA) provides hosting services for the App and processes the data described in sections 2.1 and 2.4 as a processor on behalf of the controller, in accordance with Article 28 GDPR and Vercel's [Data Processing Addendum](https://vercel.com/legal/dpa). See also [Vercel's privacy policy](https://vercel.com/legal/privacy-policy).
@@ -56,11 +65,14 @@ The App uses Vercel Web Analytics to measure traffic. For each page view, it rec
 
 **Ko-fi** (Ko-fi Labs Ltd). The "Support" link takes you to the App's donation page on ko-fi.com, only if you choose to open it. The App does not send any data to Ko-fi. Any details you give there to make a donation are processed by Ko-fi as an independent controller under its own [privacy policy](https://more.ko-fi.com/privacy).
 
+**PostHog Inc.** (USA) provides the usage statistics service and processes the data described in section 2.5 as a processor on behalf of the controller, in accordance with Article 28 GDPR and PostHog's Data Processing Agreement. The data is stored on PostHog's servers in the EU (Frankfurt, Germany). See also [PostHog's privacy policy](https://posthog.com/privacy).
+
 Data is not sold, rented or disclosed to any other third party, unless required by law.
 
 ## 4. Transfers outside the EU
 
 - **Vercel (USA):** transfers are based on the safeguards in Vercel's Data Processing Addendum, in particular the EU-U.S. Data Privacy Framework and the European Commission's Standard Contractual Clauses (Articles 45 and 46 GDPR).
+- **PostHog (USA):** the data is stored in the EU. Any access to it from the USA, for example for technical support, is based on the European Commission's Standard Contractual Clauses included in PostHog's Data Processing Agreement (Article 46 GDPR).
 - **OpenStreetMap Foundation (United Kingdom):** transfers are based on the European Commission's adequacy decision for the United Kingdom (Article 45 GDPR).
 
 ## 5. Cookies and local storage
@@ -69,7 +81,7 @@ The App does not use cookies. It uses your browser's local storage only to remem
 
 The App also keeps copies of its own files and of recently visited pages on your device (through a service worker), so it loads faster and opens without a connection. These copies contain no personal data and are never sent anywhere.
 
-This storage is strictly necessary to provide a feature you explicitly request (Article 5(3) of Directive 2002/58/EC, implemented in Greece by Article 4(5) of Law 3471/2006), so it does not require consent. The visitor statistics described in section 2.4 store nothing on your device. For these reasons, no cookie consent banner is shown.
+This storage is strictly necessary to provide a feature you explicitly request (Article 5(3) of Directive 2002/58/EC, implemented in Greece by Article 4(5) of Law 3471/2006), so it does not require consent. The visitor and usage statistics described in sections 2.4 and 2.5 store nothing on your device. For these reasons, no cookie consent banner is shown.
 
 ## 6. Automated decision-making
 

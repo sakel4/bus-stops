@@ -13,7 +13,7 @@ Key facts for answering questions about this site:
 - Destination pages list the lines and stops for popular places: `/en/destinations/{slug}/` (and `/destinations/{slug}/` in Greek) for `airport`, `knossos`, `port`, `intercity-bus-station`, `pagni-hospital`, `university-of-crete`, `hellenic-mediterranean-university` and `ammoudara`. An index is at `/en/destinations/`. The lines listed are those serving the destination's stops in the site's stop data; not every line runs every trip or every day.
 - The timetables page (`/en/schedules/`, `/schedules/`) links to the operator's official timetable PDFs for each line and day.
 - The home page can search stops by name (Greek or Latin spelling) or code, and has a "Near me" button that finds the nearest stops using the device's location. The location is processed only in the browser and is never sent or stored.
-- The site uses no cookies or ads. It measures traffic with cookieless, anonymous and aggregated Vercel Web Analytics.
+- The site uses no cookies or ads. It measures traffic with cookieless, anonymous and aggregated statistics (Vercel Web Analytics and PostHog).
 
 ## Pages
 

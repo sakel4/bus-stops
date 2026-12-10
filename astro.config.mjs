@@ -46,6 +46,8 @@ export default defineConfig({
       CITYBUS_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       GLOBAL_CONFIG: envField.string({ context: 'server', access: 'secret', optional: true }),
       VERCEL_API_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // PostHog project key; public by design (it ships in the page). Unset: PostHog isn't loaded.
+      PUBLIC_POSTHOG_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {

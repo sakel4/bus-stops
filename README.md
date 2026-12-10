@@ -30,7 +30,7 @@ Arrival times are estimates. Traffic delays or timetable changes may not show up
 
 ## Privacy
 
-No cookies and no ads. Traffic is measured with cookieless, aggregated Vercel Web Analytics. Your location is only used when you press "Near me", is processed only in your browser and is never sent or stored. Favourite stops are kept in your browser's local storage and never leave your device. Requests to citybus contain only the stop or line code and language. See the full privacy policy at `/privacy/` (Greek) or `/en/privacy/` (English).
+No cookies and no ads. Traffic is measured with cookieless, aggregated Vercel Web Analytics and PostHog (cookieless mode, EU-hosted, production builds only). Your location is only used when you press "Near me", is processed only in your browser and is never sent or stored. Favourite stops are kept in your browser's local storage and never leave your device. Requests to citybus contain only the stop or line code and language. See the full privacy policy at `/privacy/` (Greek) or `/en/privacy/` (English).
 
 ## Development
 
@@ -56,6 +56,7 @@ npm test               # unit tests (vitest)
 | `CITYBUS_TOKEN` | No       | Bearer token for rest.citybus.gr. Server-only, never sent to the browser. Fallback only: the current token lives in Global Config and is refreshed automatically (see below). |
 | `GLOBAL_CONFIG` | Production | Vercel Global Config connection string, added when the store is connected to the project. Holds the citybus token under `citybusToken`. |
 | `VERCEL_API_TOKEN` | Production | Vercel access token that can write the Global Config store, so a refreshed token is shared by every function instance. |
+| `PUBLIC_POSTHOG_KEY` | No | PostHog project key (EU Cloud). Public: sent to the browser. PostHog loads only in production builds with this set; enable cookieless tracking in the PostHog project settings or its events are discarded. |
 | `SITE_URL`      | No       | Public origin used for absolute URLs (link previews, canonical links, sitemap, robots.txt). On Vercel the production domain is used automatically. |
 
 ### How it fits together
