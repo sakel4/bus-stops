@@ -199,8 +199,8 @@ const stops = getStops(lang).map((s) => [
   }
   :global(.trip-rail > li) {
     position: relative;
-    flex-shrink: 1;
     width: 0.625rem;
+    min-width: 4px;
     height: 0.625rem;
     border: 2px solid var(--line);
     border-radius: 9999px;
@@ -213,43 +213,38 @@ const stops = getStops(lang).map((s) => [
     background: var(--color-accent);
     box-shadow: 0 0 0 1px var(--color-border);
   }
-  /* Destination flag on the map (a Leaflet divIcon, so outside this component's markup). */
+  /* The destination flag: at the end of the rail, and on the map (a Leaflet divIcon). */
+  :global(.trip-rail > li.is-destination),
   :global(.trip-flag) {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border: 3px solid #fff;
-    border-radius: 9999px;
-    background: var(--line);
-    color: #fff;
-    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-  }
-  :global(.trip-flag svg) {
-    width: 16px;
-    height: 16px;
-  }
-  :global(.trip-rail > li) {
-    min-width: 4px;
-  }
-  :global(.trip-rail > li.is-destination) {
     display: grid;
     place-items: center;
     width: 1.75rem;
     height: 1.75rem;
     border-width: 3px;
+    border-radius: 9999px;
     background: var(--line);
     color: #fff;
+  }
+  :global(.trip-flag) {
+    width: 2rem;
+    height: 2rem;
+    border: 3px solid #fff;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  }
+  :global(.trip-flag svg) {
+    width: 1rem;
+    height: 1rem;
   }
 </style>
 
 <script>
   import L from 'leaflet';
   import { fetchJson, partOf, poll } from '../lib/dom';
-  import { busMarker, createMap, escape } from '../lib/map';
+  import { createMap, drawLineBuses, escape, RIDER_STYLE } from '../lib/map';
   import { canLocate, distanceMeters, pathBetween, positionAlongPath, type LatLng } from '../lib/geo';
   import type { LineDetailsResponse, LineLiveResponse, LineRoute } from '../lib/line-routes';
   import { getLineColor } from '../lib/lines';
+  import { tripState } from '../lib/ride';
   import { buildSearchText, normalize } from '../lib/search';
 
   const LIVE_REFRESH_MS = 30_000;
@@ -257,8 +252,6 @@ const stops = getStops(lang).map((s) => [
   const MATCH_RADIUS_M = 150;
   /** Lines of the stops this close to the rider are checked for their bus. */
   const NEARBY_STOP_M = 400;
-  /** The house "you are here" color, as on the home map. */
-  const RIDER_COLOR = '#E58A55';
   // Heroicons "flag" (MIT), 20×20.
   const FLAG_ICON =
     '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M3.5 2.75a.75.75 0 0 0-1.5 0v14.5a.75.75 0 0 0 1.5 0v-4.392l1.657-.348a6.449 6.449 0 0 1 4.271.572 7.948 7.948 0 0 0 5.965.524l2.078-.64A.75.75 0 0 0 18 12.25v-8.5a.75.75 0 0 0-.904-.734l-2.38.501a7.25 7.25 0 0 1-4.186-.363l-.502-.2a8.75 8.75 0 0 0-5.053-.439l-1.475.31V2.75Z"/></svg>';
@@ -309,18 +302,15 @@ const stops = getStops(lang).map((s) => [
     let routeLine: L.Polyline | undefined;
     let stopMarkers: L.CircleMarker[] = [];
     let riderMarker: L.CircleMarker | undefined;
+    /** The destination on the map: the stretch to it and its flag, and which line and stop they show. */
+    let stretchLine: L.Polyline | undefined;
+    let flagKey: string | undefined;
 
     const fetchLive = async (code: string) =>
       (await fetchJson<LineLiveResponse>(apiUrl(root.dataset.liveUrl!, code))).vehicles;
 
     const drawBuses = () => {
-      busLayer?.clearLayers();
-      for (const vehicle of vehicles) {
-        busMarker(
-          { line: line!, color: getLineColor(line!), position: vehicle.position, label: vehicle.routeName },
-          { faded: vehicle.route !== route?.code },
-        ).addTo(busLayer!);
-      }
+      if (busLayer && line) drawLineBuses(busLayer, line, vehicles, route?.code);
     };
 
     // Live buses of the chosen line, refreshed while the tab is visible.
@@ -336,6 +326,8 @@ const stops = getStops(lang).map((s) => [
     }, LIVE_REFRESH_MS);
 
     /** Index of the first stop not passed yet; stops.length once past the last one. */
+    // shortcut: a route that passes the same street twice can place the rider on the wrong pass;
+    // search forward from the last position if riders report jumps.
     const nextStop = () => {
       if (!rider) return 0;
       const here = positionAlongPath(rider, path);
@@ -344,6 +336,9 @@ const stops = getStops(lang).map((s) => [
     };
 
     const renderRail = (left: number) => {
+      const rail = part('rail');
+      // The rider, a dot per stop before the destination, and the flag.
+      if (rail.childElementCount === left + 1) return;
       const dot = (className = '') => {
         const li = document.createElement('li');
         li.className = className;
@@ -351,8 +346,7 @@ const stops = getStops(lang).map((s) => [
       };
       const flag = dot('is-destination');
       flag.innerHTML = FLAG_ICON.replace('<svg', '<svg class="size-3.5"');
-      // Stops before the destination, then the destination.
-      part('rail').replaceChildren(dot('is-rider'), ...Array.from({ length: Math.max(0, left - 1) }, () => dot()), flag);
+      rail.replaceChildren(dot('is-rider'), ...Array.from({ length: Math.max(0, left - 1) }, () => dot()), flag);
     };
 
     const updateTrip = () => {
@@ -361,10 +355,9 @@ const stops = getStops(lang).map((s) => [
       const stops = route.stops;
       const next = nextStop();
       const target = stops.findIndex((stop) => stop.code === destination);
-      const left = target - next + 1;
+      const { state, left } = tripState(next, target);
 
       // Card.
-      const state = target === -1 ? 'choose' : left <= 0 ? 'arrived' : left === 1 ? 'next' : 'riding';
       card.dataset.state = state;
       part('choose').hidden = state !== 'choose';
       part('progress').hidden = state === 'choose';
@@ -400,27 +393,29 @@ const stops = getStops(lang).map((s) => [
       // Map: the stretch to the destination stands out, the rest of the route steps back.
       if (!map) return;
       if (rider) {
-        riderMarker ??= L.circleMarker([rider.lat, rider.lng], {
-          radius: 8,
-          color: '#ffffff',
-          weight: 3,
-          fillColor: RIDER_COLOR,
-          fillOpacity: 1,
-        }).addTo(map);
+        riderMarker ??= L.circleMarker([rider.lat, rider.lng], RIDER_STYLE).addTo(map);
         riderMarker.setLatLng([rider.lat, rider.lng]).bringToFront();
       }
       routeLine!.setStyle({ opacity: target === -1 ? 0.8 : 0.3 });
       stopMarkers.forEach((marker, index) =>
         marker.setStyle({ opacity: index < next ? 0.35 : 1, fillOpacity: index < next ? 0.35 : 1 }),
       );
-      tripLayer!.clearLayers();
+      // The flag is redrawn only when the stop (or the line's color) changes; the stretch follows the rider.
+      const key = target === -1 ? undefined : `${line}:${stops[target].code}`;
+      if (key !== flagKey) {
+        flagKey = key;
+        tripLayer!.clearLayers();
+        stretchLine = undefined;
+        if (target === -1) return;
+        stretchLine = L.polyline([], { color, weight: 7, opacity: 1, interactive: false }).addTo(tripLayer!);
+        addFlag(stops[target], color);
+      }
       if (target === -1) return;
       const from = rider ? positionAlongPath(rider, path) : (stopPositions[next] ?? 0);
-      const stretch = pathBetween(path, from, stopPositions[target]);
-      if (stretch.length > 0) {
-        L.polyline(stretch, { color, weight: 7, opacity: 1, interactive: false }).addTo(tripLayer!);
-      }
-      const stop = stops[target];
+      stretchLine!.setLatLngs(pathBetween(path, from, stopPositions[target]));
+    };
+
+    const addFlag = (stop: LineRoute['stops'][number], color: string) => {
       L.marker([stop.latitude, stop.longitude], {
         icon: L.divIcon({
           className: '',
@@ -446,10 +441,20 @@ const stops = getStops(lang).map((s) => [
       part('no-results').hidden = shown > 0 || query === '';
     };
 
+    // Keep the trip in the URL: a reload (or a discarded tab) comes back to the same bus and stop.
+    const saveTrip = () => {
+      params.set('line', line!);
+      params.set('route', route!.code);
+      if (destination) params.set('stop', destination);
+      else params.delete('stop');
+      history.replaceState(null, '', `?${params}`);
+    };
+
     const chooseStop = (code: string | undefined) => {
       destination = code;
       alerted = false;
       search.value = '';
+      saveTrip();
       updateTrip();
       if (!code || !map || !route) return;
       // Show the rider and their stop together.
@@ -465,11 +470,9 @@ const stops = getStops(lang).map((s) => [
       routeSelect.value = next.code;
       path = next.path.map(([lat, lng]) => ({ lat, lng }));
       stopPositions = next.stops.map((stop) => positionAlongPath({ lat: stop.latitude, lng: stop.longitude }, path));
+      destination ??= params.get('stop') ?? undefined;
       if (!next.stops.some((stop) => stop.code === destination)) destination = undefined;
-      // Keep the bus in the URL: a reload (or a discarded tab) comes back to the same trip.
-      params.set('line', line!);
-      params.set('route', next.code);
-      history.replaceState(null, '', `?${params}`);
+      saveTrip();
 
       const color = getLineColor(line!);
       status.hidden = true;
@@ -522,14 +525,21 @@ const stops = getStops(lang).map((s) => [
       line = code;
       lineSelect.value = code;
       routeSelect.disabled = true;
+      let loaded: LineDetailsResponse;
       try {
-        details = await fetchJson<LineDetailsResponse>(apiUrl(root.dataset.detailsUrl!, code));
+        loaded = await fetchJson<LineDetailsResponse>(apiUrl(root.dataset.detailsUrl!, code));
       } catch {
+        if (line !== code) return;
         status.hidden = false;
         status.textContent = labels.error;
+        // Let the rider pick the line again, which retries.
+        line = undefined;
+        showPicker();
+        lineSelect.value = '';
         return;
       }
       if (line !== code) return; // Another line was picked meanwhile.
+      details = loaded;
       routeSelect.replaceChildren(...details.routes.map((r) => new Option(r.name, r.code)));
       routeSelect.disabled = false;
       const next = details.routes.find((r) => r.code === routeCode) ?? details.routes[0];
@@ -594,7 +604,8 @@ const stops = getStops(lang).map((s) => [
     let watchId: number | undefined;
     const track = () => {
       part('retry-row').hidden = true;
-      if (!route) status.textContent = labels.locating;
+      status.hidden = !!route;
+      status.textContent = labels.locating;
       keepAwake();
       let first = true;
       watchId = navigator.geolocation.watchPosition(

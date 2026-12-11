@@ -2,6 +2,8 @@
 
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import type { LiveVehicle } from './line-routes';
+import { BUS_ICON_PATH, getLineColor } from './lines';
 
 /** Touch screens, where fingers need bigger targets and one-finger drags should scroll the page. */
 export const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
@@ -135,9 +137,7 @@ export function stopPopupHtml(stop: {
   );
 }
 
-// Material Symbols "directions_bus" (Apache 2.0): reads well at small sizes.
-const BUS_ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 16c0 .88.39 1.67 1 2.22V20c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h8v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1.78c.61-.55 1-1.34 1-2.22V6c0-3.5-3.58-4-8-4s-8 .5-8 4v10zm3.5 1c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm1.5-6H6V6h12v5z"/></svg>';
+const BUS_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${BUS_ICON_PATH}"/></svg>`;
 
 /**
  * A live bus: a callout in the line's color with a bus icon and the line number, whose tail
@@ -165,3 +165,18 @@ export function busMarker(
     zIndexOffset: faded ? 500 : 1000,
   }).bindTooltip(escape(bus.label), { direction: 'top', offset: [0, -32] });
 }
+
+/** The line's live buses, drawn afresh in `layer`; those on other routes than `route` are faded. */
+export function drawLineBuses(layer: L.LayerGroup, line: string, vehicles: LiveVehicle[], route?: string) {
+  layer.clearLayers();
+  const color = getLineColor(line);
+  for (const vehicle of vehicles) {
+    busMarker(
+      { line, color, position: vehicle.position, label: vehicle.routeName },
+      { faded: vehicle.route !== route },
+    ).addTo(layer);
+  }
+}
+
+/** The rider's "you are here" dot, the same on every map. */
+export const RIDER_STYLE = { radius: 8, color: '#ffffff', weight: 3, fillColor: '#E58A55', fillOpacity: 1 };

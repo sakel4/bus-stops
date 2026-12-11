@@ -141,7 +141,7 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
 <script>
   import L from 'leaflet';
   import { fetchJson, partOf, poll } from '../lib/dom';
-  import { busMarker, createMap, stopPopupHtml } from '../lib/map';
+  import { createMap, drawLineBuses, stopPopupHtml } from '../lib/map';
   import type { LineDetailsResponse, LineLiveResponse, LineRoute } from '../lib/line-routes';
 
   const LIVE_REFRESH_MS = 30_000;
@@ -238,15 +238,7 @@ const jsonLd = breadcrumbJsonLd(lang, Astro.site, [
 
     // Live buses of the line. Those on other routes than the one shown are faded.
     const drawBuses = () => {
-      if (!busLayer) return;
-      busLayer.clearLayers();
-      for (const vehicle of vehicles) {
-        const onRoute = vehicle.route === currentRoute?.code;
-        busMarker(
-          { line: root.dataset.line!, color, position: vehicle.position, label: vehicle.routeName },
-          { faded: !onRoute },
-        ).addTo(busLayer);
-      }
+      if (busLayer) drawLineBuses(busLayer, root.dataset.line!, vehicles, currentRoute?.code);
     };
 
     // Refreshes while the tab is visible, once the map exists.
