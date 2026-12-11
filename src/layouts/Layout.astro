@@ -7,6 +7,7 @@ import BottomNav from '../components/BottomNav.astro';
 import { defaultLang, languages, type Lang } from '../i18n/ui';
 import { getLang, localizePath, useTranslations } from '../i18n/utils';
 import Analytics from '@vercel/analytics/astro';
+import PostHog from '../components/posthog.astro';
 
 interface Props {
   /** Page name; shown as "{title} · {site title}". */
@@ -107,6 +108,7 @@ const pageUrl = alternateUrl(lang);
       )
     }
     <title>{pageTitle}</title>
+    <PostHog />
   </head>
   <body
     class="flex h-full flex-col bg-background pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-text-primary antialiased"
