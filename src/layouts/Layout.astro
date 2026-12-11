@@ -124,6 +124,9 @@ const pageUrl = alternateUrl(lang);
              Short labels up to 1024px, so the row fits at 768px in Greek. -->
         <!-- No Home link: the logo already goes there. -->
         <nav aria-label={t('nav.main')} class="hidden items-center gap-1 md:flex">
+          <a href={localizePath(lang, 'ride')} class="nav-link" aria-current={path === 'ride' ? 'page' : undefined}>
+            {t('nav.ride')}
+          </a>
           <a
             href={localizePath(lang, 'schedules')}
             class="nav-link"
