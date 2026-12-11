@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { nextStopIndex, positionAlongPath } from './geo';
+import { pathBetween, positionAlongPath } from './geo';
 
 // An L-shaped route in Heraklion: east along a street, then north.
 const path = [
@@ -27,14 +27,14 @@ test('a stop past the end of the path is placed at the end', () => {
   expect(positionAlongPath({ lat: 35.35, lng: 25.14 }, path)).toBe(2);
 });
 
-test('the next stop is the first one ahead of the rider along the path', () => {
-  const stops = [
-    { lat: 35.33, lng: 25.132 },
-    { lat: 35.33, lng: 25.138 },
-    { lat: 35.336, lng: 25.14 },
-  ];
-  expect(nextStopIndex({ lat: 35.3301, lng: 25.131 }, path, stops)).toBe(0);
-  expect(nextStopIndex({ lat: 35.3299, lng: 25.135 }, path, stops)).toBe(1);
-  expect(nextStopIndex({ lat: 35.333, lng: 25.1401 }, path, stops)).toBe(2);
-  expect(nextStopIndex({ lat: 35.34, lng: 25.14 }, path, stops)).toBe(3);
+test('the stretch between two positions follows the path around corners', () => {
+  // Halfway along the first leg to halfway along the second.
+  const stretch = pathBetween(path, 0.5, 1.5).map(({ lat, lng }) => [lat.toFixed(4), lng.toFixed(4)]);
+  expect(stretch).toEqual([
+    ['35.3300', '25.1350'],
+    ['35.3300', '25.1400'],
+    ['35.3350', '25.1400'],
+  ]);
+  // Past the stop: nothing to draw.
+  expect(pathBetween(path, 1.5, 0.5)).toEqual([]);
 });
