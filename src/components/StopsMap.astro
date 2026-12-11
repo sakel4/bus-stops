@@ -40,7 +40,7 @@ const mapData = {
 <script>
   import L from 'leaflet';
   import { canLocate, LOCATE_ICON_PATH } from '../lib/geo';
-  import { canHover, createMap, escape, STOP_STYLE, stopMarker, stopPopupHtml } from '../lib/map';
+  import { canHover, createMap, escape, RIDER_STYLE, STOP_STYLE, stopMarker, stopPopupHtml } from '../lib/map';
 
   const HIGHLIGHT_STYLE = { color: '#142B3B', fillColor: '#E58A55', fillOpacity: 1 };
 
@@ -181,18 +181,12 @@ const mapData = {
       const here = L.latLng(position.lat, position.lng);
       L.circle(here, {
         radius: position.accuracy,
-        color: '#E58A55',
+        color: RIDER_STYLE.fillColor,
         weight: 1,
         fillOpacity: 0.1,
         interactive: false,
       }).addTo(userLayer);
-      L.circleMarker(here, {
-        radius: 8,
-        color: '#ffffff',
-        weight: 3,
-        fillColor: '#E58A55',
-        fillOpacity: 1,
-      })
+      L.circleMarker(here, RIDER_STYLE)
         .bindTooltip(labels.you)
         .addTo(userLayer);
 

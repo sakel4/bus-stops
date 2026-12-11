@@ -1,6 +1,7 @@
 ---
 import type { Lang } from '../i18n/ui';
 import { localizePath, useTranslations } from '../i18n/utils';
+import { BUS_ICON_PATH } from '../lib/lines';
 import { KOFI_URL } from '../lib/support';
 
 interface Props {
@@ -30,6 +31,12 @@ const sheetLink = 'block rounded-lg px-3 py-2.5 text-sm font-medium text-text-pr
         clip-rule="evenodd"></path>
     </svg>
     {t('nav.home')}
+  </a>
+  <a href={localizePath(lang, 'ride')} class={tab} aria-current={current(path === 'ride')}>
+    <svg class="size-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d={BUS_ICON_PATH}></path>
+    </svg>
+    {t('nav.ride')}
   </a>
   <a href={localizePath(lang, 'schedules')} class={tab} aria-current={current(path === 'schedules')}>
     <svg class="size-6" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">

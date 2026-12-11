@@ -64,3 +64,20 @@ export function canLocate(): boolean {
 /** Location pin (20×20, evenodd) of the "Near me" buttons in the stop list and on the home map. */
 export const LOCATE_ICON_PATH =
   'm9.69 18.933.003.001C9.89 19.02 10 19 10 19s.11.02.308-.066l.002-.001.006-.003.018-.008a5.741 5.741 0 0 0 .281-.14c.186-.096.446-.24.757-.433.62-.384 1.445-.966 2.274-1.765C15.302 14.988 17 12.493 17 9A7 7 0 1 0 3 9c0 3.492 1.698 5.988 3.355 7.584a13.731 13.731 0 0 0 2.273 1.765 11.842 11.842 0 0 0 .976.544l.062.029.018.008.006.003ZM10 11.25a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z';
+
+/**
+ * The part of a path between two positions from positionAlongPath (from <= to), as points:
+ * e.g. the stretch of the route between the rider and their stop.
+ */
+export function pathBetween(path: LatLng[], from: number, to: number): LatLng[] {
+  if (path.length < 2 || from > to) return [];
+  const at = (position: number) => {
+    const i = Math.min(Math.floor(position), path.length - 2);
+    const t = position - i;
+    return {
+      lat: path[i].lat + (path[i + 1].lat - path[i].lat) * t,
+      lng: path[i].lng + (path[i + 1].lng - path[i].lng) * t,
+    };
+  };
+  return [at(from), ...path.slice(Math.floor(from) + 1, Math.floor(to) + 1), at(to)];
+}
