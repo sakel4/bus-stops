@@ -56,7 +56,7 @@ npm test               # unit tests (vitest)
 | `CITYBUS_TOKEN` | No       | Bearer token for rest.citybus.gr. Server-only, never sent to the browser. Fallback only: the current token lives in Global Config and is refreshed automatically (see below). |
 | `GLOBAL_CONFIG` | Production | Vercel Global Config connection string, added when the store is connected to the project. Holds the citybus token under `citybusToken`. |
 | `VERCEL_API_TOKEN` | Production | Vercel access token that can write the Global Config store, so a refreshed token is shared by every function instance. |
-| `PUBLIC_POSTHOG_KEY` | No | PostHog project key (EU Cloud). Public: sent to the browser. PostHog loads only in production builds with this set; enable cookieless tracking in the PostHog project settings or its events are discarded. |
+| `PROJECT_POSTHOG_KEY` | No | PostHog project key (EU Cloud). Public: sent to the browser. PostHog loads only in Vercel production deployments (`VERCEL_ENV=production`) with this set; enable cookieless tracking in the PostHog project settings or its events are discarded. |
 | `SITE_URL`      | No       | Public origin used for absolute URLs (link previews, canonical links, sitemap, robots.txt). On Vercel the production domain is used automatically. |
 
 ### How it fits together
